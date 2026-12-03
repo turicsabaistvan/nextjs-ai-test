@@ -43,15 +43,9 @@ jobs:
       - name: Validate secrets
         env:
           HCLOUD_TOKEN_VAL: ${{ secrets.HCLOUD_TOKEN }}
-          SSH_PUB_VAL: ${{ secrets.SSH_PUBLIC_KEY }}
-          SSH_PRIV_VAL: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
           if [ -z "$HCLOUD_TOKEN_VAL" ]; then
             echo "ERROR: HCLOUD_TOKEN secret is empty or missing."
-            exit 1
-          fi
-          if [ -z "$SSH_PUB_VAL" ] && [ -z "$SSH_PRIV_VAL" ]; then
-            echo "ERROR: Neither SSH_PUBLIC_KEY nor SSH_PRIVATE_KEY secret is set."
             exit 1
           fi
 
@@ -61,21 +55,10 @@ jobs:
       - name: Terraform Apply or Destroy
         env:
           TF_VAR_hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
-          TF_VAR_ssh_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
-          TF_VAR_ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
           TF_VAR_server_name: ${{ inputs.server_name }}
           TF_VAR_server_type: ${{ inputs.server_type }}
           TF_VAR_location: ${{ inputs.location }}
         run: |
-          if [ -z "$TF_VAR_ssh_public_key" ] && [ -n "$TF_VAR_ssh_private_key" ]; then
-            TMP_KEY=$(mktemp)
-            chmod 600 "$TMP_KEY"
-            printf "%s\n" "$TF_VAR_ssh_private_key" > "$TMP_KEY"
-            TF_VAR_ssh_public_key=$(ssh-keygen -y -f "$TMP_KEY")
-            rm -f "$TMP_KEY"
-            export TF_VAR_ssh_public_key
-          fi
-
           if [ "${{ inputs.action }}" = "destroy" ]; then
             terraform destroy -auto-approve
           else
