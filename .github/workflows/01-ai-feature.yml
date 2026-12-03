@@ -67,6 +67,7 @@ jobs:
           claude -p "$PROMPT" \
             --allowedTools "Bash,Edit,Write,Read,Glob,Grep"
 
+          git checkout -- .github/workflows/ 2>/dev/null || true
           git config user.name "ai-dev-bot"
           git config user.email "ai-bot@turicsaba.hu"
           git add .
