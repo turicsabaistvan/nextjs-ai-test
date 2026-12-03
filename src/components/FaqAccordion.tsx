@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import { useDictionary } from "@/context/LanguageContext";
+import { reveal } from "@/lib/motion";
 
 /**
  * Client-side accordion. It ships as static HTML in the export and needs no
@@ -22,7 +23,11 @@ export default function FaqAccordion() {
         const panelId = `${baseId}-faq-panel-${index}`;
 
         return (
-          <div className={isOpen ? "faq-item is-open" : "faq-item"} key={item.question}>
+          <div
+            className={isOpen ? "faq-item is-open" : "faq-item"}
+            key={item.question}
+            {...reveal("up", index * 70)}
+          >
             <h3 className="faq-question">
               <button
                 aria-controls={panelId}

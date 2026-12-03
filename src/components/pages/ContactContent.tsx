@@ -2,6 +2,7 @@
 
 import ContactForm from "@/components/ContactForm";
 import { useDictionary } from "@/context/LanguageContext";
+import { reveal } from "@/lib/motion";
 
 interface ContactDetail {
   label: string;
@@ -41,17 +42,29 @@ export default function ContactContent() {
   return (
     <div className="shell">
       <header className="page-header">
-        <p className="eyebrow">{contact.eyebrow}</p>
-        <h1 data-testid="contact-heading">{contact.heading}</h1>
-        <p className="lede">{contact.lede}</p>
+        <p className="eyebrow" {...reveal("hero", 40)}>
+          {contact.eyebrow}
+        </p>
+        <h1 data-testid="contact-heading" {...reveal("hero", 120)}>
+          {contact.heading}
+        </h1>
+        <p className="lede" {...reveal("hero", 200)}>
+          {contact.lede}
+        </p>
       </header>
 
       <div className="contact-layout">
         <section aria-labelledby="details-heading" className="section">
-          <h2 id="details-heading">{contact.detailsHeading}</h2>
+          <h2 id="details-heading" {...reveal("clip")}>
+            {contact.detailsHeading}
+          </h2>
           <dl className="contact-details">
-            {details.map((detail) => (
-              <div className="contact-detail" key={detail.testId}>
+            {details.map((detail, index) => (
+              <div
+                className="contact-detail"
+                key={detail.testId}
+                {...reveal("up", index * 70)}
+              >
                 <dt>{detail.label}</dt>
                 <dd data-testid={detail.testId}>
                   {detail.href ? (
@@ -65,7 +78,11 @@ export default function ContactContent() {
           </dl>
         </section>
 
-        <section aria-labelledby="form-heading" className="section">
+        <section
+          aria-labelledby="form-heading"
+          className="section"
+          {...reveal("scale", 120)}
+        >
           <h2 id="form-heading">{contact.formHeading}</h2>
           <ContactForm />
         </section>

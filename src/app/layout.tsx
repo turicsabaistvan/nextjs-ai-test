@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import ScrollReveal from "@/components/ScrollReveal";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 import "./globals.css";
@@ -28,6 +29,7 @@ export default function RootLayout({
           <CookieConsent />
           <main className="flex-1">{children}</main>
           <Footer />
+          <ScrollReveal />
         </LanguageProvider>
       </body>
     </html>
