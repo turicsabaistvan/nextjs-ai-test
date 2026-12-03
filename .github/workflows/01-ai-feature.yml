@@ -88,6 +88,7 @@ jobs:
 
           UNIT_STATUS="SKIPPED"
           E2E_STATUS="SKIPPED"
+          BUILD_ERROR=""
 
           if [ -f package.json ]; then
             npm ci
@@ -98,7 +99,7 @@ jobs:
               UNIT_STATUS="FAILED"
             fi
 
-            if npx playwright install --with-deps chromium && PLAYWRIGHT_HTML_OPEN=never npm run test:e2e; then
+            if npx playwright install --with-deps chromium && PLAYWRIGHT_HTML_OPEN=never npx playwright test --reporter=list,html; then
               E2E_STATUS="PASSED"
             else
               E2E_STATUS="FAILED"
@@ -108,7 +109,9 @@ jobs:
               mv src/app/api /tmp/nextjs_api_backup
             fi
 
-            GITHUB_PAGES=true npm run build || true
+            if ! GITHUB_PAGES=true npm run build > /tmp/pages_build.log 2>&1; then
+              BUILD_ERROR=$(tail -n 25 /tmp/pages_build.log)
+            fi
 
             if [ -d /tmp/nextjs_api_backup ]; then
               mv /tmp/nextjs_api_backup src/app/api
@@ -139,6 +142,7 @@ jobs:
             <p><strong>Unit tesztek:</strong> <code>${UNIT_STATUS}</code> | <strong>E2E tesztek:</strong> <code>${E2E_STATUS}</code></p>
             <p><strong>Frissítve:</strong> $(date -u +"%Y-%m-%d %H:%M:%S UTC")</p>
             ${REPORT_LINK_HTML}
+            <pre style="background:#f4f4f4;padding:12px;overflow:auto">${BUILD_ERROR}</pre>
           </body>
           </html>
           EOF
