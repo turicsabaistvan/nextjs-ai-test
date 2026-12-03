@@ -1,0 +1,35 @@
+{
+  "name": "nextjs-ai-test",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Next.js TypeScript full-stack starter with SQLite, Vitest, Playwright, and Docker",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
