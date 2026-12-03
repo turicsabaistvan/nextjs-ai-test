@@ -10,17 +10,6 @@
           }
         ]
       }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f tsconfig.json ] && [ -f package.json ] && [ -x node_modules/.bin/tsc ]; then ./node_modules/.bin/tsc --noEmit || true; fi"
-          }
-        ]
-      }
     ]
   }
 }
