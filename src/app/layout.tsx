@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Next.js Full-Stack Starter",
+  title: {
+    default: "Túri Csaba — QA Test Automation Engineer",
+    template: "%s | Túri Csaba",
+  },
   description:
-    "Next.js App Router, TypeScript, SQLite, Vitest, Playwright, and Docker.",
+    "Túri Csaba QA Test Automation Engineer, DevOps & AI Automation Specialist Szegedről. Teszt automatizálás, felhő, CI/CD és AI munkafolyamatok.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="hu">
+      <body>
+        <Navbar />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }

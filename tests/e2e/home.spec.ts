@@ -1,17 +1,24 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("homepage", () => {
-  test("renders the app heading and status overview", async ({ page }) => {
+  test("renders the hero, navigation, and expertise sections", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const heading = page.getByTestId("app-heading");
     await expect(heading).toBeVisible();
-    await expect(heading).toHaveText("Next.js Full-Stack Starter");
-    await expect(page.getByTestId("db-status")).toBeVisible();
+    await expect(heading).toHaveText("Túri Csaba");
 
-    await expect(
-      page.getByRole("heading", { name: "Status overview" }),
-    ).toBeVisible();
+    await expect(page.getByTestId("main-nav")).toBeVisible();
+    await expect(page.getByTestId("main-footer")).toContainText(
+      "© 2026 Túri Csaba",
+    );
+
+    await expect(page.getByTestId("expertise-test-automation")).toBeVisible();
+    await expect(page.getByTestId("expertise-devops")).toBeVisible();
+    await expect(page.getByTestId("expertise-ai")).toBeVisible();
+    await expect(page.getByTestId("health-link")).toBeVisible();
   });
 
   test("serves a healthy API response", async ({ request }) => {

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { countItems, getDatabase } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -21,51 +23,111 @@ function readDatabaseStatus(): DatabaseStatus {
   }
 }
 
+const EXPERTISE = [
+  {
+    title: "Test Automation",
+    testId: "expertise-test-automation",
+    description:
+      "Stabil, karbantartható tesztcsomagok Robot Framework, Playwright és Katalon Studio eszközökkel, CI folyamatba építve.",
+    tags: ["Robot Framework", "Playwright", "Katalon Studio"],
+  },
+  {
+    title: "DevOps & Cloud",
+    testId: "expertise-devops",
+    description:
+      "Automatizált build és release folyamatok Jenkins és GitHub Actions alatt, konténerizált és virtualizált környezetekben.",
+    tags: ["Jenkins", "GitHub Actions", "Docker", "KVM/QEMU"],
+  },
+  {
+    title: "AI Workflows",
+    testId: "expertise-ai",
+    description:
+      "AI-alapú munkafolyamatok teszteléshez, dokumentációhoz és ismétlődő fejlesztői feladatokhoz — emberi kontrollal.",
+    tags: ["AI automatizálás", "Prompt tervezés", "Next.js"],
+  },
+] as const;
+
 export default function HomePage() {
   const database = readDatabaseStatus();
   const databaseLabel =
     database.state === "connected"
-      ? `${database.itemCount} item${database.itemCount === 1 ? "" : "s"}`
-      : "Unavailable";
+      ? `${database.itemCount} rekord`
+      : "nem elérhető";
 
   return (
     <main className="shell">
-      <header className="hero">
-        <p className="eyebrow">Full-stack starter</p>
-        <h1 data-testid="app-heading">Next.js Full-Stack Starter</h1>
-        <p className="lede">
-          App Router, strict TypeScript, SQLite persistence, unit and E2E tests,
-          and a standalone Docker image — ready to build on.
+      <section className="hero" aria-labelledby="hero-heading">
+        <p className="eyebrow">Üdvözlöm, a nevem</p>
+        <h1 data-testid="app-heading" id="hero-heading">
+          Túri Csaba
+        </h1>
+        <p className="hero-role">
+          QA Test Automation Engineer · DevOps &amp; AI Automation Specialist ·
+          Szeged
         </p>
-      </header>
+        <p className="lede">
+          8+ év tapasztalattal építek megbízható teszt- és kiadási folyamatokat.
+          Segítek csapatoknak gyorsabban, magabiztosabban szállítani — a
+          tesztelés automatizálásától a felhős CI/CD megoldásokig.
+        </p>
+        <div className="hero-actions">
+          <Link
+            className="button button-primary"
+            data-testid="cta-about"
+            href="/rolam"
+          >
+            Ismerj meg
+          </Link>
+          <Link
+            className="button button-secondary"
+            data-testid="cta-contact"
+            href="/kapcsolat"
+          >
+            Kapcsolatfelvétel
+          </Link>
+        </div>
+        <p className="health-badge">
+          <span aria-hidden="true" className="status-dot" />
+          <Link data-testid="health-link" href="/api/health">
+            API állapot: {databaseLabel}
+          </Link>
+        </p>
+      </section>
 
-      <section aria-labelledby="status-heading" className="status-section">
-        <h2 id="status-heading">Status overview</h2>
-        <ul className="status-grid">
-          <li className="status-card">
-            <span className="status-label">Application</span>
-            <span className="status-value">
-              <span aria-hidden="true" className="status-dot" />
-              Operational
-            </span>
-          </li>
-          <li className="status-card">
-            <span className="status-label">Database</span>
-            <span className="status-value" data-testid="db-status">
-              {databaseLabel}
-            </span>
-          </li>
-          <li className="status-card">
-            <span className="status-label">Runtime</span>
-            <span className="status-value">Node {process.version}</span>
-          </li>
-          <li className="status-card">
-            <span className="status-label">Health endpoint</span>
-            <span className="status-value">
-              <code>/api/health</code>
-            </span>
-          </li>
+      <section aria-labelledby="expertise-heading" className="section">
+        <h2 id="expertise-heading">Szakterületek</h2>
+        <ul className="card-grid">
+          {EXPERTISE.map((item) => (
+            <li className="card" data-testid={item.testId} key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+              <ul className="tag-list" aria-label={`${item.title} eszközök`}>
+                {item.tags.map((tag) => (
+                  <li className="tag" key={tag}>
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="cta-heading" className="cta-panel">
+        <div>
+          <h2 id="cta-heading">Dolgozzunk együtt</h2>
+          <p>
+            Van egy tesztelési, automatizálási vagy DevOps kihívásod? Keress
+            bizalommal.
+          </p>
+        </div>
+        <Link
+          className="button button-primary"
+          data-testid="cta-contact-panel"
+          href="/kapcsolat"
+        >
+          Írj nekem
+        </Link>
       </section>
     </main>
   );
