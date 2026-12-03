@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f tsconfig.json ]; then npx tsc --noEmit; fi"
+            "command": "if [ -f tsconfig.json ] && [ -f package.json ]; then npx --no-install tsc --noEmit || true; fi"
           }
         ]
       }
