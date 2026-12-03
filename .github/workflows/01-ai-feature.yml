@@ -37,9 +37,23 @@ jobs:
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.DEEPSEEK_API_KEY }}
           ANTHROPIC_MODEL: deepseek-chat
           ANTHROPIC_SMALL_FAST_MODEL: deepseek-chat
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
-          claude -p "Implement GitHub Issue #${{ github.event.issue.number }}: ${{ github.event.issue.title }}. Details: ${{ github.event.issue.body }}. Write code and tests, then ensure tests pass." \
-            --allowedTools "Bash,Edit,Write,Read,Glob,Grep"
+          PROMPT=$(cat <<'EOF'
+          Implement GitHub Issue #${ISSUE_NUMBER}: ${ISSUE_TITLE}
+
+          Details:
+          ${ISSUE_BODY}
+
+          Write code and tests, then ensure tests pass.
+          EOF
+          )
+          PROMPT="${PROMPT//\$\{ISSUE_NUMBER\}/$ISSUE_NUMBER}"
+          PROMPT="${PROMPT//\$\{ISSUE_TITLE\}/$ISSUE_TITLE}"
+          PROMPT="${PROMPT//\$\{ISSUE_BODY\}/$ISSUE_BODY}"
+          claude -p "$PROMPT" --allowedTools "Bash,Edit,Write,Read,Glob,Grep"
 
       - name: Commit and push branch
         run: |
