@@ -150,6 +150,22 @@ a:hover {
 
 /* ---------- Layout ---------- */
 
+.min-h-screen {
+  min-height: 100vh;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
 .shell {
   flex: 1;
   margin: 0 auto;
@@ -532,19 +548,61 @@ h1 {
   border-top: 1px solid var(--surface-border);
   color: var(--muted);
   margin-top: auto;
-  padding: 2rem 1.5rem;
-  text-align: center;
+  padding: 2.5rem 1.5rem 1.5rem;
 }
 
-.footer-copy {
+.footer-grid {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin: 0 auto;
+  max-width: 1040px;
+}
+
+.footer-heading {
   color: var(--text);
-  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.75rem;
+}
+
+.footer-bio,
+.footer-location {
+  font-size: 0.9rem;
   margin: 0;
 }
 
-.footer-meta {
+.footer-location {
+  margin-top: 0.35rem;
+}
+
+.footer-links {
+  display: grid;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-links a {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--surface-border);
+  margin: 2rem auto 0;
+  max-width: 1040px;
+  padding-top: 1.25rem;
+}
+
+.footer-copyright {
   font-size: 0.85rem;
-  margin: 0.35rem 0 0;
+  margin: 0;
 }
 
 /* ---------- Misc ---------- */

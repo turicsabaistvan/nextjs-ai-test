@@ -36,7 +36,7 @@ const CONTACT_DETAILS = [
 
 export default function ContactPage() {
   return (
-    <main className="shell">
+    <div className="shell">
       <header className="page-header">
         <p className="eyebrow">Kapcsolatfelvétel</p>
         <h1 data-testid="contact-heading">Kapcsolat</h1>
@@ -70,6 +70,6 @@ export default function ContactPage() {
           <ContactForm />
         </section>
       </div>
-    </main>
+    </div>
   );
 }

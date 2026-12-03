@@ -28,7 +28,7 @@ const TECHNOLOGIES = [
 
 export default function AboutPage() {
   return (
-    <main className="shell">
+    <div className="shell">
       <header className="page-header">
         <p className="eyebrow">Bemutatkozás</p>
         <h1 data-testid="about-heading">Rólam</h1>
@@ -115,6 +115,6 @@ export default function AboutPage() {
           Kapcsolat
         </Link>
       </section>
-    </main>
+    </div>
   );
 }

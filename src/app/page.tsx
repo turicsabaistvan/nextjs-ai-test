@@ -55,7 +55,7 @@ export default function HomePage() {
       : "nem elérhető";
 
   return (
-    <main className="shell">
+    <div className="shell">
       <section className="hero" aria-labelledby="hero-heading">
         <p className="eyebrow">Üdvözlöm, a nevem</p>
         <h1 data-testid="app-heading" id="hero-heading">
@@ -129,6 +129,6 @@ export default function HomePage() {
           Írj nekem
         </Link>
       </section>
-    </main>
+    </div>
   );
 }
