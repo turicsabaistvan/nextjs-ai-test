@@ -54,7 +54,7 @@ resource "hcloud_server" "app" {
       - curl
       - gnupg
       - docker.io
-      - docker-compose-plugin
+      - docker-compose
     runcmd:
       - systemctl enable --now docker
   EOF
