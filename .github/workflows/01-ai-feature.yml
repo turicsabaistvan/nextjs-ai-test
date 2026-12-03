@@ -1,4 +1,4 @@
-name: 01 - AI Feature Implementation
+name: 01 - AI Feature Implementation & Pages Deploy
 on:
   issues:
     types: [labeled]
@@ -7,11 +7,20 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   implement:
     if: github.event.label.name == 'ai-dev'
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -64,13 +73,50 @@ jobs:
           git checkout -- .github/workflows/ 2>/dev/null || true
           git add -A
           git reset HEAD .github/workflows/ 2>/dev/null || true
-          git status
           if ! git diff --cached --quiet; then
             git commit -m "feat: implement issue #${{ github.event.issue.number }}"
             git push -f -u origin "$BRANCH"
             gh pr create --base main --head "$BRANCH" \
               --title "feat: implement issue #${{ github.event.issue.number }}" \
               --body "Automated implementation for #${{ github.event.issue.number }}. Closes #${{ github.event.issue.number }}" || true
-          else
-            echo "No staged changes to commit."
           fi
+
+      - name: Build GitHub Pages report & status site
+        run: |
+          mkdir -p gh-pages-dist
+          if [ -f package.json ]; then
+            npm ci
+            npx playwright install --with-deps chromium || true
+            npm test || true
+            npm run test:e2e || true
+          fi
+          if [ -d playwright-report ]; then
+            cp -r playwright-report gh-pages-dist/e2e
+          fi
+          cat <<EOF > gh-pages-dist/index.html
+          <!DOCTYPE html>
+          <html lang="hu">
+          <head><meta charset="utf-8"><title>AI Dev & QA Status</title></head>
+          <body style="font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 16px">
+            <h1>AI Dev & QA Report</h1>
+            <p><strong>Utolsó implementált Issue:</strong> #${{ github.event.issue.number }} – ${{ github.event.issue.title }}</p>
+            <p><strong>Branch:</strong> <code>feat/issue-${{ github.event.issue.number }}</code></p>
+            <p><strong>Frissítve:</strong> $(date -u +"%Y-%m-%d %H:%M:%S UTC")</p>
+            <ul>
+              <li><a href="./e2e/index.html">Playwright E2E Tesztriport</a> (ha generálódott)</li>
+            </ul>
+          </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'gh-pages-dist'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
