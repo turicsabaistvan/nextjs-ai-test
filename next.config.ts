@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  typescript: {
+    // The production build only type-checks application code. Tests are
+    // checked separately with `npx tsc --noEmit`, which keeps the static
+    // export build working when API route handlers are omitted.
+    tsconfigPath: "tsconfig.build.json",
+  },
 };
 
 export default nextConfig;

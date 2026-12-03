@@ -119,6 +119,44 @@ a:hover {
   color: var(--accent);
 }
 
+.nav-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.lang-switcher {
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.lang-switcher button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.35rem 0.65rem;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.lang-switcher button:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.lang-switcher button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .nav-toggle {
   align-items: center;
   background: transparent;

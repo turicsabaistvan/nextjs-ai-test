@@ -13,6 +13,7 @@ import CookieConsent, {
   resetConsent,
   serializeConsentCookie,
 } from "@/components/CookieConsent";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 vi.mock("next/link", async () => {
   const React = await import("react");
@@ -58,14 +59,22 @@ describe("CookieConsent", () => {
   });
 
   it("renders the banner in the server markup", () => {
-    const html = renderToStaticMarkup(<CookieConsent />);
+    const html = renderToStaticMarkup(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
 
     expect(html).toContain('data-testid="cookie-consent"');
     expect(html).toContain("Sütik használata");
   });
 
   it("renders the banner with Hungarian copy and the privacy link when no choice is stored", () => {
-    render(<CookieConsent />);
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
 
     const banner = screen.getByTestId("cookie-consent");
 
@@ -83,7 +92,11 @@ describe("CookieConsent", () => {
   });
 
   it("persists full consent and hides the banner when accepting all", () => {
-    render(<CookieConsent />);
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
 
     fireEvent.click(screen.getByTestId("cookie-accept-all"));
 
@@ -95,7 +108,11 @@ describe("CookieConsent", () => {
   });
 
   it("persists essential-only consent and hides the banner", () => {
-    render(<CookieConsent />);
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
 
     fireEvent.click(screen.getByTestId("cookie-essential-only"));
 
@@ -109,7 +126,11 @@ describe("CookieConsent", () => {
   it("does not render when a choice is already stored in localStorage", () => {
     window.localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, "accepted");
 
-    render(<CookieConsent />);
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
 
     expect(screen.queryByTestId("cookie-consent")).toBeNull();
   });
@@ -117,13 +138,21 @@ describe("CookieConsent", () => {
   it("falls back to the consent cookie when localStorage is empty", () => {
     document.cookie = `${COOKIE_CONSENT_COOKIE_NAME}=essential; Path=/`;
 
-    render(<CookieConsent />);
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
 
     expect(screen.queryByTestId("cookie-consent")).toBeNull();
   });
 
   it("shows the banner again after the stored consent is reset", () => {
-    render(<CookieConsent />);
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
 
     fireEvent.click(screen.getByTestId("cookie-accept-all"));
     expect(screen.queryByTestId("cookie-consent")).toBeNull();

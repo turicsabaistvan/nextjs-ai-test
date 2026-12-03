@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
+import { useDictionary } from "@/context/LanguageContext";
+
 export type CookieConsentStatus = "accepted" | "essential";
 
 /**
@@ -124,6 +126,7 @@ export default function CookieConsent() {
     readConsentSnapshot,
     getServerConsentSnapshot,
   );
+  const dictionary = useDictionary();
 
   if (consent !== null) {
     return null;
@@ -140,15 +143,17 @@ export default function CookieConsent() {
       <div className="cookie-consent-inner">
         <div className="cookie-consent-content">
           <h2 className="cookie-consent-title" id="cookie-consent-title">
-            Sütik használata
+            {dictionary.cookieConsent.title}
           </h2>
           <p className="cookie-consent-text" id="cookie-consent-description">
-            <strong>Elengedhetetlen sütik</strong> biztosítják a weboldal
-            működését, ezért ezeket mindig használjuk. A{" "}
-            <strong>Statisztikai / opcionális sütik</strong> segítenek
-            megérteni, hogyan használod az oldalt, és csak a hozzájárulásoddal
-            kerülnek tárolásra. Részletek az{" "}
-            <Link href="/adatvedelem">Adatkezelési tájékoztató</Link> oldalon.
+            <strong>{dictionary.cookieConsent.essentialStrong}</strong>
+            {dictionary.cookieConsent.afterEssential}
+            <strong>{dictionary.cookieConsent.optionalStrong}</strong>
+            {dictionary.cookieConsent.afterOptional}
+            <Link href="/adatvedelem">
+              {dictionary.cookieConsent.privacyLink}
+            </Link>
+            {dictionary.cookieConsent.afterLink}
           </p>
         </div>
         <div className="cookie-consent-actions">
@@ -158,7 +163,7 @@ export default function CookieConsent() {
             onClick={() => persistConsent("accepted")}
             type="button"
           >
-            Elfogadom mindet
+            {dictionary.cookieConsent.acceptAll}
           </button>
           <button
             className="button button-secondary cookie-consent-button"
@@ -166,7 +171,7 @@ export default function CookieConsent() {
             onClick={() => persistConsent("essential")}
             type="button"
           >
-            Csak elengedhetetlen
+            {dictionary.cookieConsent.essentialOnly}
           </button>
         </div>
       </div>

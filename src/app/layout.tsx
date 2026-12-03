@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 import "./globals.css";
 
@@ -22,10 +23,12 @@ export default function RootLayout({
   return (
     <html lang="hu">
       <body className="min-h-screen flex flex-col">
-        <Navbar />
-        <CookieConsent />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <LanguageProvider>
+          <Navbar />
+          <CookieConsent />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   );

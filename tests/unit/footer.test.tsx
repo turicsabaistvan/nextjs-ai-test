@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import Footer from "@/components/Footer";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 vi.mock("next/link", async () => {
   const React = await import("react");
@@ -18,7 +19,11 @@ vi.mock("next/link", async () => {
 });
 
 function renderFooter(): string {
-  return renderToStaticMarkup(<Footer />);
+  return renderToStaticMarkup(
+    <LanguageProvider>
+      <Footer />
+    </LanguageProvider>,
+  );
 }
 
 function findLink(html: string, testId: string): string {
