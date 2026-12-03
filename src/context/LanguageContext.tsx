@@ -41,7 +41,10 @@ export function readStoredLocale(): Locale {
   }
 
   try {
-    const stored = parseLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY));
+    const storage = window.localStorage;
+    const stored = parseLocale(
+      storage ? storage.getItem(LOCALE_STORAGE_KEY) : null,
+    );
 
     if (stored) {
       return stored;
@@ -50,17 +53,31 @@ export function readStoredLocale(): Locale {
     // Storage can be unavailable (e.g. strict privacy modes); use the cookie.
   }
 
-  return readLocaleFromCookie(document.cookie) ?? DEFAULT_LOCALE;
+  try {
+    return readLocaleFromCookie(document.cookie) ?? DEFAULT_LOCALE;
+  } catch {
+    // Some privacy modes throw on `document.cookie`. Fall back to the default
+    // locale instead of crashing the provider (and the rest of the layout).
+    return DEFAULT_LOCALE;
+  }
 }
 
 export function persistLocale(locale: Locale): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
   try {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
     // The cookie below still remembers the choice when storage is blocked.
   }
 
-  document.cookie = serializeLocaleCookie(locale);
+  try {
+    document.cookie = serializeLocaleCookie(locale);
+  } catch {
+    // Cookies can be blocked independently of localStorage.
+  }
 }
 
 function subscribeToLocale(callback: () => void): () => void {

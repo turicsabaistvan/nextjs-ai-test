@@ -13,6 +13,7 @@ import CookieConsent, {
   resetConsent,
   serializeConsentCookie,
 } from "@/components/CookieConsent";
+import Footer from "@/components/Footer";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 vi.mock("next/link", async () => {
@@ -54,6 +55,7 @@ describe("CookieConsent", () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
     window.localStorage.clear();
     clearConsentCookie();
   });
@@ -160,6 +162,121 @@ describe("CookieConsent", () => {
     act(() => {
       resetConsent();
     });
+
+    expect(screen.getByTestId("cookie-consent")).toBeTruthy();
+    expect(window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBeNull();
+    expect(readCookieValue()).toBeNull();
+  });
+
+  it("shows the banner when the stored value is invalid", () => {
+    window.localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, "yes-please");
+
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByTestId("cookie-consent")).toBeTruthy();
+  });
+
+  it("shows the banner when browser storage access throws", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByTestId("cookie-consent")).toBeTruthy();
+  });
+
+  it("shows the banner when cookie access throws", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      Document.prototype,
+      "cookie",
+    );
+
+    Object.defineProperty(document, "cookie", {
+      configurable: true,
+      get() {
+        throw new Error("cookies blocked");
+      },
+    });
+
+    try {
+      render(
+        <LanguageProvider>
+          <CookieConsent />
+        </LanguageProvider>,
+      );
+
+      expect(screen.getByTestId("cookie-consent")).toBeTruthy();
+    } finally {
+      delete (document as unknown as Record<string, unknown>).cookie;
+
+      if (descriptor) {
+        Object.defineProperty(Document.prototype, "cookie", descriptor);
+      }
+    }
+  });
+
+  it("still remembers the choice in a cookie when storage writes throw", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage read-only");
+    });
+
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId("cookie-accept-all"));
+
+    expect(screen.queryByTestId("cookie-consent")).toBeNull();
+    expect(readCookieValue()).toBe("accepted");
+  });
+
+  it("re-syncs when the page is restored or another tab changes the consent", () => {
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByTestId("cookie-consent")).toBeTruthy();
+
+    act(() => {
+      window.localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, "accepted");
+      window.dispatchEvent(new Event("pageshow"));
+    });
+
+    expect(screen.queryByTestId("cookie-consent")).toBeNull();
+
+    act(() => {
+      window.localStorage.removeItem(COOKIE_CONSENT_STORAGE_KEY);
+      window.dispatchEvent(new Event("storage"));
+    });
+
+    expect(screen.getByTestId("cookie-consent")).toBeTruthy();
+  });
+
+  it("re-opens the banner from the footer cookie settings control", () => {
+    render(
+      <LanguageProvider>
+        <CookieConsent />
+        <Footer />
+      </LanguageProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId("cookie-accept-all"));
+    expect(screen.queryByTestId("cookie-consent")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("cookie-settings"));
 
     expect(screen.getByTestId("cookie-consent")).toBeTruthy();
     expect(window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBeNull();

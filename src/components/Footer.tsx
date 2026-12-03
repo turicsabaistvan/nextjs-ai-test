@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { resetConsent } from "@/components/CookieConsent";
 import { useDictionary } from "@/context/LanguageContext";
 
 const NAV_ITEMS = [
@@ -67,6 +68,14 @@ export default function Footer() {
         <p className="footer-copyright" data-testid="footer-copyright">
           {dictionary.footer.copyright}
         </p>
+        <button
+          className="footer-cookie-settings"
+          data-testid="cookie-settings"
+          onClick={resetConsent}
+          type="button"
+        >
+          {dictionary.cookieConsent.settings}
+        </button>
       </div>
     </footer>
   );

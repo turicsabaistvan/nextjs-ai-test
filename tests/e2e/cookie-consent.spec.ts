@@ -62,6 +62,73 @@ test.describe("cookie consent banner", () => {
     await expect(page.getByTestId(BANNER_TEST_ID)).toHaveCount(0);
   });
 
+  test("appears on interior pages for first-time visitors", async ({ page }) => {
+    await page.goto("/rolam");
+
+    await expect(page.getByTestId(BANNER_TEST_ID)).toBeVisible();
+    await expect(page.getByTestId("cookie-accept-all")).toBeVisible();
+    await expect(page.getByTestId("cookie-essential-only")).toBeVisible();
+  });
+
+  test("is hidden when only the consent cookie is present", async ({
+    context,
+    page,
+  }) => {
+    await context.addCookies([
+      {
+        name: "cookie_consent",
+        value: "accepted",
+        url: "http://127.0.0.1:3000/",
+      },
+    ]);
+
+    await page.goto("/");
+
+    await expect(page.getByTestId(BANNER_TEST_ID)).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.localStorage.getItem("cookie_consent_status"),
+        ),
+      )
+      .toBeNull();
+  });
+
+  test("ignores an invalid stored value and shows the banner", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("cookie_consent_status", "not-a-choice");
+    });
+
+    await page.goto("/");
+
+    await expect(page.getByTestId(BANNER_TEST_ID)).toBeVisible();
+  });
+
+  test("can be re-opened from the footer cookie settings control", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await page.getByTestId("cookie-accept-all").click();
+    await expect(page.getByTestId(BANNER_TEST_ID)).toHaveCount(0);
+
+    await page.getByTestId("cookie-settings").click();
+
+    await expect(page.getByTestId(BANNER_TEST_ID)).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.localStorage.getItem("cookie_consent_status"),
+        ),
+      )
+      .toBeNull();
+    await expect
+      .poll(() => page.evaluate(() => document.cookie))
+      .not.toContain("cookie_consent=accepted");
+  });
+
   test("is shown again once the stored consent is cleared", async ({
     page,
   }) => {

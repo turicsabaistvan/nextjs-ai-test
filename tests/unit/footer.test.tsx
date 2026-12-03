@@ -93,4 +93,11 @@ describe("Footer", () => {
     expect(html).toContain("© 2026 Túri Csaba");
     expect(html).toContain("Minden jog fenntartva.");
   });
+
+  it("renders a control to re-open the cookie settings", () => {
+    const html = renderFooter();
+
+    expect(html).toContain('data-testid="cookie-settings"');
+    expect(html).toContain("Sütik beállításai");
+  });
 });

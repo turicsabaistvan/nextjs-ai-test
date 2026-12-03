@@ -34,7 +34,8 @@
     "privacyLink": "Privacy Policy",
     "afterLink": " page for details.",
     "acceptAll": "Accept all",
-    "essentialOnly": "Essential only"
+    "essentialOnly": "Essential only",
+    "settings": "Cookie settings"
   },
   "home": {
     "eyebrow": "Hello, my name is",
