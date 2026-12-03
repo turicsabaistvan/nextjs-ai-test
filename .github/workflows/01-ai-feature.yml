@@ -1,12 +1,19 @@
 name: 01 - AI Feature Implementation & Pages Deploy
 
 on:
+  issues:
+    types: [opened, labeled]
   push:
     branches:
       - main
     paths:
       - 'PLAN.md'
   workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Optional issue number to implement"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -32,41 +39,66 @@ jobs:
           if [ -f package.json ]; then npm ci; fi
           npm install -g @anthropic-ai/claude-code
 
-      - name: Implement PLAN.md via Claude Code
+      - name: Implement issue or PLAN.md via Claude Code
         env:
           ANTHROPIC_BASE_URL: https://api.deepseek.com/anthropic
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.DEEPSEEK_API_KEY }}
           ANTHROPIC_MODEL: deepseek-chat
           ANTHROPIC_SMALL_FAST_MODEL: deepseek-chat
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
-          BRANCH="feat/plan-$(date +%Y%m%d-%H%M%S)"
-          git checkout -b "$BRANCH"
+          if [ -n "$ISSUE_NUMBER" ]; then
+            BRANCH="feat/issue-${ISSUE_NUMBER}"
+          else
+            BRANCH="feat/plan-$(date +%Y%m%d-%H%M%S)"
+          fi
 
-          claude -p "Follow .claude/commands/build-from-plan.md. Read PLAN.md and CLAUDE.md, implement the full site according to the plan, verify lint, tsc, and tests, and check off completed items in PLAN.md." \
+          git checkout -B "$BRANCH"
+
+          if [ -n "$ISSUE_NUMBER" ]; then
+            PROMPT="Follow .claude/commands/build-from-plan.md. Read PLAN.md and CLAUDE.md. Implement GitHub Issue #${ISSUE_NUMBER}: '${ISSUE_TITLE}'. Details: ${ISSUE_BODY}. Ensure Next.js static export (output: 'export' in next.config) works so ./out/index.html is generated on npm run build, run lint, tsc, and tests, and update PLAN.md."
+          else
+            PROMPT="Follow .claude/commands/build-from-plan.md. Read PLAN.md and CLAUDE.md, implement the full site according to the plan, ensure Next.js static export (output: 'export' in next.config) works so ./out/index.html is generated on npm run build, verify lint, tsc, and tests, and check off completed items in PLAN.md."
+          fi
+
+          claude -p "$PROMPT" \
             --allowedTools "Bash,Edit,Write,Read,Glob,Grep"
 
           git config user.name "ai-dev-bot"
           git config user.email "ai-bot@turicsaba.hu"
           git add .
-          git diff --cached --quiet || git commit -m "feat: implement site from PLAN.md"
-          git push origin "$BRANCH"
+          git diff --cached --quiet || git commit -m "feat: implement ${ISSUE_NUMBER:+issue #${ISSUE_NUMBER}}${ISSUE_NUMBER:-PLAN.md}"
+          git push -u origin "$BRANCH" --force
 
       - name: Build static site for GitHub Pages
-        if: ${{ hashFiles('package.json') != '' }}
-        run: npm run build
+        id: build_pages
+        run: |
+          if [ -f package.json ]; then
+            npm run build
+          fi
+          if [ -f "out/index.html" ]; then
+            echo "has_out=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_out=false" >> "$GITHUB_OUTPUT"
+            echo "WARNING: out/index.html not found after build. Check next.config output: 'export'."
+            ls -la
+          fi
 
       - name: Configure GitHub Pages
-        if: ${{ hashFiles('out/index.html') != '' }}
+        if: steps.build_pages.outputs.has_out == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload site artifact to GitHub Pages
         id: upload_pages_artifact
-        if: ${{ hashFiles('out/index.html') != '' }}
+        if: steps.build_pages.outputs.has_out == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./out
 
       - name: Deploy site to GitHub Pages
         id: deployment
-        if: ${{ hashFiles('out/index.html') != '' && steps.upload_pages_artifact.outcome == 'success' }}
+        if: steps.build_pages.outputs.has_out == 'true' && steps.upload_pages_artifact.outcome == 'success'
         uses: actions/deploy-pages@v4
