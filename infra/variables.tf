@@ -3,6 +3,26 @@ variable "hcloud_token" {
   sensitive = true
 }
 
+variable "cloudflare_api_token" {
+  type      = string
+  sensitive = true
+}
+
+variable "cloudflare_zone_id" {
+  type      = string
+  sensitive = true
+}
+
+variable "domain_name" {
+  type    = string
+  default = "nextjs-ai-template.turicsaba.hu"
+}
+
+variable "dns_record_name" {
+  type    = string
+  default = "nextjs-ai-template"
+}
+
 variable "ghcr_user" {
   type    = string
   default = "turicsabaistvan"
