@@ -61,5 +61,9 @@ resource "hcloud_server" "app" {
       - apt-get update
       - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
       - systemctl enable --now docker
+      - if [ -n "${var.ghcr_token}" ]; then printf "%s\n" "${var.ghcr_token}" | docker login ghcr.io -u "${var.ghcr_user}" --password-stdin; fi
+      - docker pull "${var.image_url}"
+      - docker rm -f app 2>/dev/null || true
+      - docker run -d --name app --restart unless-stopped -p 80:3000 "${var.image_url}"
   EOF
 }
