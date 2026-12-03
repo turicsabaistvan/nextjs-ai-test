@@ -53,6 +53,13 @@ resource "hcloud_server" "app" {
       - ca-certificates
       - curl
       - gnupg
+    write_files:
+      - path: /etc/caddy/Caddyfile
+        permissions: "0644"
+        content: |
+          ${var.domain_name} {
+            reverse_proxy 127.0.0.1:3000
+          }
     runcmd:
       - install -m 0755 -d /etc/apt/keyrings
       - curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
@@ -63,7 +70,17 @@ resource "hcloud_server" "app" {
       - systemctl enable --now docker
       - if [ -n "${var.ghcr_token}" ]; then printf "%s\n" "${var.ghcr_token}" | docker login ghcr.io -u "${var.ghcr_user}" --password-stdin; fi
       - docker pull "${var.image_url}"
-      - docker rm -f app 2>/dev/null || true
-      - docker run -d --name app --restart unless-stopped -p 80:3000 "${var.image_url}"
+      - docker rm -f app caddy 2>/dev/null || true
+      - docker run -d --name app --restart unless-stopped -p 127.0.0.1:3000:3000 "${var.image_url}"
+      - docker run -d --name caddy --restart unless-stopped --network host -v /etc/caddy/Caddyfile:/etc/caddy/Caddyfile:ro -v caddy_data:/data -v caddy_config:/config caddy:alpine caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
   EOF
+}
+
+resource "cloudflare_record" "app" {
+  zone_id = var.cloudflare_zone_id
+  name    = var.dns_record_name
+  content = hcloud_server.app.ipv4_address
+  type    = "A"
+  proxied = true
+  ttl     = 1
 }
