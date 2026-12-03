@@ -3,6 +3,9 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
+import { useDictionary } from "@/context/LanguageContext";
+import type { Dictionary } from "@/lib/i18n";
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254;
@@ -18,38 +21,53 @@ type FieldErrors = Partial<Record<keyof FormValues, string>>;
 
 type SubmitStatus = "idle" | "submitting" | "success" | "error";
 
+type ErrorMessages = Dictionary["contact"]["form"]["errors"];
+
 const EMPTY_FORM: FormValues = { name: "", email: "", message: "" };
 
-function validate(values: FormValues): FieldErrors {
+function interpolate(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => {
+    const value = values[key];
+    return value === undefined ? match : String(value);
+  });
+}
+
+function validate(values: FormValues, messages: ErrorMessages): FieldErrors {
   const errors: FieldErrors = {};
   const name = values.name.trim();
   const email = values.email.trim();
   const message = values.message.trim();
 
   if (name.length === 0) {
-    errors.name = "A név megadása kötelező.";
+    errors.name = messages.nameRequired;
   } else if (name.length > MAX_NAME_LENGTH) {
-    errors.name = `A név legfeljebb ${MAX_NAME_LENGTH} karakter lehet.`;
+    errors.name = interpolate(messages.nameMax, { max: MAX_NAME_LENGTH });
   }
 
   if (email.length === 0) {
-    errors.email = "Az e-mail cím megadása kötelező.";
+    errors.email = messages.emailRequired;
   } else if (email.length > MAX_EMAIL_LENGTH) {
-    errors.email = `Az e-mail cím legfeljebb ${MAX_EMAIL_LENGTH} karakter lehet.`;
+    errors.email = interpolate(messages.emailMax, { max: MAX_EMAIL_LENGTH });
   } else if (!EMAIL_PATTERN.test(email)) {
-    errors.email = "Érvényes e-mail címet adj meg.";
+    errors.email = messages.emailInvalid;
   }
 
   if (message.length === 0) {
-    errors.message = "Az üzenet megadása kötelező.";
+    errors.message = messages.messageRequired;
   } else if (message.length > MAX_MESSAGE_LENGTH) {
-    errors.message = `Az üzenet legfeljebb ${MAX_MESSAGE_LENGTH} karakter lehet.`;
+    errors.message = interpolate(messages.messageMax, {
+      max: MAX_MESSAGE_LENGTH,
+    });
   }
 
   return errors;
 }
 
 export default function ContactForm() {
+  const form = useDictionary().contact.form;
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<SubmitStatus>("idle");
@@ -74,7 +92,7 @@ export default function ContactForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const nextErrors = validate(values);
+    const nextErrors = validate(values, form.errors);
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -105,18 +123,16 @@ export default function ContactForm() {
 
       if (!response.ok || body?.success !== true) {
         setStatus("error");
-        setFeedback(
-          body?.error ?? "Az üzenet küldése nem sikerült. Próbáld újra.",
-        );
+        setFeedback(body?.error ?? form.sendError);
         return;
       }
 
       setValues(EMPTY_FORM);
       setStatus("success");
-      setFeedback("Köszönöm az üzenetet! Hamarosan válaszolok.");
+      setFeedback(form.success);
     } catch {
       setStatus("error");
-      setFeedback("Hálózati hiba történt. Próbáld újra.");
+      setFeedback(form.networkError);
     }
   }
 
@@ -128,7 +144,7 @@ export default function ContactForm() {
       onSubmit={handleSubmit}
     >
       <div className="form-field">
-        <label htmlFor="contact-name">Név</label>
+        <label htmlFor="contact-name">{form.name}</label>
         <input
           aria-describedby={errors.name ? "contact-name-error" : undefined}
           aria-invalid={errors.name ? true : undefined}
@@ -148,7 +164,7 @@ export default function ContactForm() {
       </div>
 
       <div className="form-field">
-        <label htmlFor="contact-email">E-mail cím</label>
+        <label htmlFor="contact-email">{form.email}</label>
         <input
           aria-describedby={errors.email ? "contact-email-error" : undefined}
           aria-invalid={errors.email ? true : undefined}
@@ -168,7 +184,7 @@ export default function ContactForm() {
       </div>
 
       <div className="form-field">
-        <label htmlFor="contact-message">Üzenet</label>
+        <label htmlFor="contact-message">{form.message}</label>
         <textarea
           aria-describedby={
             errors.message ? "contact-message-error" : undefined
@@ -194,17 +210,25 @@ export default function ContactForm() {
         disabled={isSubmitting}
         type="submit"
       >
-        {isSubmitting ? "Küldés…" : "Üzenet küldése"}
+        {isSubmitting ? form.submitting : form.submit}
       </button>
 
       {status === "success" ? (
-        <p className="form-feedback form-success" data-testid="contact-success" role="status">
+        <p
+          className="form-feedback form-success"
+          data-testid="contact-success"
+          role="status"
+        >
           {feedback}
         </p>
       ) : null}
 
       {status === "error" ? (
-        <p className="form-feedback form-error" data-testid="contact-error" role="alert">
+        <p
+          className="form-feedback form-error"
+          data-testid="contact-error"
+          role="alert"
+        >
           {feedback}
         </p>
       ) : null}

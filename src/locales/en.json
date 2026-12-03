@@ -1,0 +1,217 @@
+{
+  "common": {
+    "brand": "Túri Csaba",
+    "navigationLabel": "Navigation",
+    "legalLabel": "Legal information",
+    "nav": {
+      "home": "Home",
+      "about": "About",
+      "contact": "Contact",
+      "impresszum": "Impresszum",
+      "privacy": "Privacy Policy"
+    },
+    "navToggle": {
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "languageSwitcher": {
+      "label": "Select language",
+      "hu": "Hungarian",
+      "en": "English"
+    }
+  },
+  "footer": {
+    "bio": "QA Test Automation, DevOps & AI Automation Specialist",
+    "location": "Szeged, Hungary",
+    "copyright": "© 2026 Túri Csaba. All rights reserved."
+  },
+  "cookieConsent": {
+    "title": "Cookie usage",
+    "essentialStrong": "Essential cookies",
+    "afterEssential": " keep the website running, so they are always used. ",
+    "optionalStrong": "Statistical / optional cookies",
+    "afterOptional": " help us understand how you use the site and are stored only with your consent. See the ",
+    "privacyLink": "Privacy Policy",
+    "afterLink": " page for details.",
+    "acceptAll": "Accept all",
+    "essentialOnly": "Essential only"
+  },
+  "home": {
+    "eyebrow": "Hello, my name is",
+    "heading": "Túri Csaba",
+    "role": "QA Test Automation Engineer · DevOps & AI Automation Specialist · Szeged",
+    "lede": "With 8+ years of experience, I build reliable testing and release pipelines. I help teams ship faster and more confidently — from test automation to cloud CI/CD solutions.",
+    "actions": {
+      "about": "Get to know me",
+      "contact": "Get in touch"
+    },
+    "health": {
+      "label": "API status:",
+      "records": "records",
+      "unavailable": "unavailable"
+    },
+    "expertise": {
+      "heading": "Expertise",
+      "toolsLabel": "tools",
+      "items": [
+        {
+          "title": "Test Automation",
+          "description": "Stable, maintainable test suites with Robot Framework, Playwright and Katalon Studio, integrated into CI pipelines.",
+          "tags": ["Robot Framework", "Playwright", "Katalon Studio"]
+        },
+        {
+          "title": "DevOps & Cloud",
+          "description": "Automated build and release pipelines with Jenkins and GitHub Actions in containerized and virtualized environments.",
+          "tags": ["Jenkins", "GitHub Actions", "Docker", "KVM/QEMU"]
+        },
+        {
+          "title": "AI Workflows",
+          "description": "AI-powered workflows for testing, documentation and repetitive development tasks — with human oversight.",
+          "tags": ["AI automation", "Prompt engineering", "Next.js"]
+        }
+      ]
+    },
+    "cta": {
+      "heading": "Let's work together",
+      "text": "Do you have a testing, automation or DevOps challenge? Get in touch.",
+      "button": "Write to me"
+    }
+  },
+  "about": {
+    "eyebrow": "Introduction",
+    "heading": "About me",
+    "lede": "I am an independent, B2B-invoicing IT contractor from Szeged with more than 8 years of QA and software testing experience.",
+    "background": {
+      "heading": "Professional background",
+      "paragraphs": [
+        "Throughout my career I have worked with manual and automated testing, test strategy design and quality assurance process improvement. My goal is for teams to find defects as early as possible and for releases to happen predictably and confidently.",
+        "As a contractor I work flexibly with clients: I take on both project-based and long-term engagements in a B2B-invoicing setup. I work from Szeged or remotely.",
+        "Alongside testing, I regularly work on automating CI/CD pipelines, operating containerized and virtualized environments, and practically introducing AI-based workflows."
+      ]
+    },
+    "technologies": {
+      "heading": "Experience and toolset",
+      "groups": [
+        {
+          "title": "Test automation",
+          "items": ["Robot Framework", "Playwright", "Katalon Studio"]
+        },
+        {
+          "title": "CI/CD and infrastructure",
+          "items": ["Jenkins", "GitHub Actions", "Docker", "KVM/QEMU", "Linux"]
+        },
+        {
+          "title": "Development",
+          "items": ["PHP/MySQL", "Next.js", "TypeScript"]
+        },
+        {
+          "title": "Automation",
+          "items": ["AI workflows", "Prompt engineering", "Process optimization"]
+        }
+      ]
+    },
+    "facts": {
+      "heading": "In short",
+      "items": [
+        {
+          "label": "Experience",
+          "value": "8+ years of QA and software testing"
+        },
+        {
+          "label": "Business form",
+          "value": "Independent, B2B-invoicing IT contractor"
+        },
+        {
+          "label": "Location",
+          "value": "Szeged, Hungary"
+        },
+        {
+          "label": "Focus",
+          "value": "Test automation, DevOps & cloud, AI workflows"
+        }
+      ]
+    },
+    "cta": {
+      "heading": "Let's talk about your projects",
+      "text": "I'm happy to help with testing, automation or CI/CD improvements.",
+      "button": "Contact"
+    }
+  },
+  "contact": {
+    "eyebrow": "Get in touch",
+    "heading": "Contact",
+    "lede": "Do you have a question or would you like to work together? Send a message, write an email, or call — I aim to reply within one business day.",
+    "detailsHeading": "Contact details",
+    "details": {
+      "email": "Email",
+      "phone": "Phone",
+      "location": "Location",
+      "cv": "Online CV"
+    },
+    "locationValue": "Szeged, Hungary",
+    "formHeading": "Send a message",
+    "form": {
+      "name": "Name",
+      "email": "Email address",
+      "message": "Message",
+      "submit": "Send message",
+      "submitting": "Sending…",
+      "success": "Thank you for your message! I'll reply soon.",
+      "sendError": "The message could not be sent. Please try again.",
+      "networkError": "A network error occurred. Please try again.",
+      "errors": {
+        "nameRequired": "Name is required.",
+        "nameMax": "Name must be at most {max} characters.",
+        "emailRequired": "Email address is required.",
+        "emailMax": "Email address must be at most {max} characters.",
+        "emailInvalid": "Please enter a valid email address.",
+        "messageRequired": "Message is required.",
+        "messageMax": "Message must be at most {max} characters."
+      }
+    }
+  },
+  "impresszum": {
+    "eyebrow": "Legal information",
+    "heading": "Impresszum",
+    "lede": "Official details of the provider and operator of the turicsaba.hu website.",
+    "providerHeading": "Provider details",
+    "labels": {
+      "name": "Name",
+      "address": "Registered seat",
+      "email": "Email",
+      "phone": "Phone number",
+      "website": "Website",
+      "hosting": "Hosting provider"
+    },
+    "values": {
+      "name": "Túri Csaba sole proprietor",
+      "address": "6720 Szeged, Hungary",
+      "email": "contact@turicsaba.hu",
+      "phone": "+36 20 433 71 95",
+      "website": "https://turicsaba.hu",
+      "hosting": "Hetzner Online GmbH / Cloudflare, Inc."
+    },
+    "copyrightHeading": "Copyright",
+    "copyrightFirstParagraph": "The content published on this website — text, images and other materials — is protected by copyright. Copying, distributing or using it without the author's prior written consent is not permitted.",
+    "copyrightSecondBefore": "For questions about the operation of this website, please contact ",
+    "copyrightSecondAfter": "."
+  },
+  "privacy": {
+    "eyebrow": "Legal information",
+    "heading": "Privacy Policy",
+    "lede": "This notice summarizes how I handle personal data submitted through the contact form.",
+    "controllerHeading": "Data controller",
+    "controllerBefore": "The data controller is Túri Csaba sole proprietor (6720 Szeged, Hungary). For data protection questions, please contact me at ",
+    "controllerAfter": ".",
+    "dataHeading": "Data processed and the purpose of processing",
+    "dataText": "When you use the contact form, your name, email address and message are collected. I process this data solely to respond to your inquiry and manage the contact. Providing the data is voluntary, but necessary to use the form.",
+    "retentionHeading": "Retention period",
+    "retentionText": "I retain the provided data until the purpose of the contact is fulfilled, but for no longer than 1 year from receipt of the inquiry. After that, the data is deleted.",
+    "rightsHeading": "Data subject rights",
+    "rightsBefore": "You have the right to request information about the data processed about you, to request its correction or deletion, to restrict processing, and to object. You can submit your request at ",
+    "rightsAfter": ". In the event of a complaint, you may contact the National Authority for Data Protection and Freedom of Information (NAIH).",
+    "contactHeading": "Contact",
+    "contactBefore": "Please contact me with any data protection questions at ",
+    "contactAfter": "."
+  }
+}

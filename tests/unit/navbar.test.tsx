@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import Navbar from "@/components/Navbar";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 const pathnameMock = vi.hoisted(() => ({ current: "/" }));
 
@@ -25,7 +26,11 @@ vi.mock("next/link", async () => {
 
 function renderAt(pathname: string): string {
   pathnameMock.current = pathname;
-  return renderToStaticMarkup(<Navbar />);
+  return renderToStaticMarkup(
+    <LanguageProvider>
+      <Navbar />
+    </LanguageProvider>,
+  );
 }
 
 function findLink(html: string, testId: string): string {

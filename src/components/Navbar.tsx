@@ -4,15 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-const NAV_LINKS = [
-  { href: "/", label: "Főoldal", testId: "nav-home" },
-  { href: "/rolam", label: "Rólam", testId: "nav-about" },
-  { href: "/kapcsolat", label: "Kapcsolat", testId: "nav-contact" },
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { useDictionary } from "@/context/LanguageContext";
+
+const NAV_ITEMS = [
+  { href: "/", key: "home", testId: "nav-home" },
+  { href: "/rolam", key: "about", testId: "nav-about" },
+  { href: "/kapcsolat", key: "contact", testId: "nav-contact" },
 ] as const;
 
 export default function Navbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const dictionary = useDictionary();
 
   return (
     <header className="site-header">
@@ -22,56 +26,63 @@ export default function Navbar() {
         data-testid="main-nav"
       >
         <Link className="nav-brand" href="/">
-          Túri Csaba
+          {dictionary.common.brand}
         </Link>
         <ul className="nav-links">
-          {NAV_LINKS.map((link) => {
-            const isActive = pathname === link.href;
+          {NAV_ITEMS.map((item) => {
+            const isActive = pathname === item.href;
 
             return (
-              <li key={link.href}>
+              <li key={item.href}>
                 <Link
                   aria-current={isActive ? "page" : undefined}
                   className={isActive ? "nav-link is-active" : "nav-link"}
-                  data-testid={link.testId}
-                  href={link.href}
+                  data-testid={item.testId}
+                  href={item.href}
                 >
-                  {link.label}
+                  {dictionary.common.nav[item.key]}
                 </Link>
               </li>
             );
           })}
         </ul>
-        <button
-          aria-controls="nav-mobile-menu"
-          aria-expanded={isMenuOpen}
-          aria-label={isMenuOpen ? "Menü bezárása" : "Menü megnyitása"}
-          className="nav-toggle"
-          data-testid="nav-toggle"
-          onClick={() => setIsMenuOpen((open) => !open)}
-          type="button"
-        >
-          <span aria-hidden="true">{isMenuOpen ? "✕" : "☰"}</span>
-        </button>
+        <div className="nav-actions">
+          <LanguageSwitcher />
+          <button
+            aria-controls="nav-mobile-menu"
+            aria-expanded={isMenuOpen}
+            aria-label={
+              isMenuOpen
+                ? dictionary.common.navToggle.close
+                : dictionary.common.navToggle.open
+            }
+            className="nav-toggle"
+            data-testid="nav-toggle"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            type="button"
+          >
+            <span aria-hidden="true">{isMenuOpen ? "✕" : "☰"}</span>
+          </button>
+        </div>
         <ul
           className="nav-mobile-menu"
           data-testid="nav-mobile-menu"
           hidden={!isMenuOpen}
           id="nav-mobile-menu"
         >
-          {NAV_LINKS.map((link) => {
-            const isActive = pathname === link.href;
+          {NAV_ITEMS.map((item) => {
+            const isActive = pathname === item.href;
 
             return (
-              <li key={link.href}>
+              <li key={item.href}>
                 <Link
                   aria-current={isActive ? "page" : undefined}
                   className={isActive ? "nav-link is-active" : "nav-link"}
-                  data-testid={`mobile-${link.testId}`}
-                  href={link.href}
+                  data-testid={`mobile-${item.testId}`}
+                  href={item.href}
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  {link.label}
+                  {dictionary.common.nav[item.key]}
                 </Link>
               </li>
             );

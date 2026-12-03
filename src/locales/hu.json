@@ -1,0 +1,217 @@
+{
+  "common": {
+    "brand": "Túri Csaba",
+    "navigationLabel": "Navigáció",
+    "legalLabel": "Jogi információk",
+    "nav": {
+      "home": "Főoldal",
+      "about": "Rólam",
+      "contact": "Kapcsolat",
+      "impresszum": "Impresszum",
+      "privacy": "Adatkezelési tájékoztató"
+    },
+    "navToggle": {
+      "open": "Menü megnyitása",
+      "close": "Menü bezárása"
+    },
+    "languageSwitcher": {
+      "label": "Nyelv kiválasztása",
+      "hu": "Magyar",
+      "en": "Angol"
+    }
+  },
+  "footer": {
+    "bio": "QA Test Automation, DevOps & AI Automation Specialist",
+    "location": "Szeged, Magyarország",
+    "copyright": "© 2026 Túri Csaba. Minden jog fenntartva."
+  },
+  "cookieConsent": {
+    "title": "Sütik használata",
+    "essentialStrong": "Elengedhetetlen sütik",
+    "afterEssential": " biztosítják a weboldal működését, ezért ezeket mindig használjuk. A ",
+    "optionalStrong": "Statisztikai / opcionális sütik",
+    "afterOptional": " segítenek megérteni, hogyan használod az oldalt, és csak a hozzájárulásoddal kerülnek tárolásra. Részletek az ",
+    "privacyLink": "Adatkezelési tájékoztató",
+    "afterLink": " oldalon.",
+    "acceptAll": "Elfogadom mindet",
+    "essentialOnly": "Csak elengedhetetlen"
+  },
+  "home": {
+    "eyebrow": "Üdvözlöm, a nevem",
+    "heading": "Túri Csaba",
+    "role": "QA Test Automation Engineer · DevOps & AI Automation Specialist · Szeged",
+    "lede": "8+ év tapasztalattal építek megbízható teszt- és kiadási folyamatokat. Segítek csapatoknak gyorsabban, magabiztosabban szállítani — a tesztelés automatizálásától a felhős CI/CD megoldásokig.",
+    "actions": {
+      "about": "Ismerj meg",
+      "contact": "Kapcsolatfelvétel"
+    },
+    "health": {
+      "label": "API állapot:",
+      "records": "rekord",
+      "unavailable": "nem elérhető"
+    },
+    "expertise": {
+      "heading": "Szakterületek",
+      "toolsLabel": "eszközök",
+      "items": [
+        {
+          "title": "Test Automation",
+          "description": "Stabil, karbantartható tesztcsomagok Robot Framework, Playwright és Katalon Studio eszközökkel, CI folyamatba építve.",
+          "tags": ["Robot Framework", "Playwright", "Katalon Studio"]
+        },
+        {
+          "title": "DevOps & Cloud",
+          "description": "Automatizált build és release folyamatok Jenkins és GitHub Actions alatt, konténerizált és virtualizált környezetekben.",
+          "tags": ["Jenkins", "GitHub Actions", "Docker", "KVM/QEMU"]
+        },
+        {
+          "title": "AI Workflows",
+          "description": "AI-alapú munkafolyamatok teszteléshez, dokumentációhoz és ismétlődő fejlesztői feladatokhoz — emberi kontrollal.",
+          "tags": ["AI automatizálás", "Prompt tervezés", "Next.js"]
+        }
+      ]
+    },
+    "cta": {
+      "heading": "Dolgozzunk együtt",
+      "text": "Van egy tesztelési, automatizálási vagy DevOps kihívásod? Keress bizalommal.",
+      "button": "Írj nekem"
+    }
+  },
+  "about": {
+    "eyebrow": "Bemutatkozás",
+    "heading": "Rólam",
+    "lede": "Független, B2B számlaképes IT vállalkozó vagyok Szegedről, több mint 8 év QA és szoftvertesztelési tapasztalattal.",
+    "background": {
+      "heading": "Szakmai háttér",
+      "paragraphs": [
+        "Pályafutásom során kézi és automatizált teszteléssel, tesztstratégia kialakításával és minőségbiztosítási folyamatok fejlesztésével foglalkoztam. Célom, hogy a csapatok minél korábban találják meg a hibákat, és a kiadások kiszámíthatóan, magabiztosan történjenek.",
+        "Vállalkozóként rugalmasan dolgozom együtt ügyfelekkel: vállalom projektalapú és tartós együttműködéseket egyaránt, számlaképes B2B formában. A munkát Szegedről, illetve távoli kapcsolattartással végzem.",
+        "A tesztelés mellett rendszeresen foglalkozom CI/CD folyamatok automatizálásával, konténerizált és virtualizált környezetek üzemeltetésével, valamint AI-alapú munkafolyamatok gyakorlati bevezetésével."
+      ]
+    },
+    "technologies": {
+      "heading": "Tapasztalat és eszköztár",
+      "groups": [
+        {
+          "title": "Teszt automatizálás",
+          "items": ["Robot Framework", "Playwright", "Katalon Studio"]
+        },
+        {
+          "title": "CI/CD és infrastruktúra",
+          "items": ["Jenkins", "GitHub Actions", "Docker", "KVM/QEMU", "Linux"]
+        },
+        {
+          "title": "Fejlesztés",
+          "items": ["PHP/MySQL", "Next.js", "TypeScript"]
+        },
+        {
+          "title": "Automatizálás",
+          "items": ["AI munkafolyamatok", "Prompt tervezés", "Folyamatoptimalizálás"]
+        }
+      ]
+    },
+    "facts": {
+      "heading": "Röviden",
+      "items": [
+        {
+          "label": "Tapasztalat",
+          "value": "8+ év QA és szoftvertesztelés"
+        },
+        {
+          "label": "Vállalkozási forma",
+          "value": "Független, B2B számlaképes IT vállalkozó"
+        },
+        {
+          "label": "Helyszín",
+          "value": "Szeged, Magyarország"
+        },
+        {
+          "label": "Fókusz",
+          "value": "Test automation, DevOps & cloud, AI workflows"
+        }
+      ]
+    },
+    "cta": {
+      "heading": "Beszéljünk a projektjeidről",
+      "text": "Szívesen segítek a tesztelés, az automatizálás vagy a CI/CD fejlesztésében.",
+      "button": "Kapcsolat"
+    }
+  },
+  "contact": {
+    "eyebrow": "Kapcsolatfelvétel",
+    "heading": "Kapcsolat",
+    "lede": "Kérdésed van, vagy együttműködést szeretnél? Írj az űrlapon, e-mailben vagy hívj telefonon — igyekszem egy munkanapon belül válaszolni.",
+    "detailsHeading": "Elérhetőségek",
+    "details": {
+      "email": "E-mail",
+      "phone": "Telefon",
+      "location": "Helyszín",
+      "cv": "Online CV"
+    },
+    "locationValue": "Szeged, Magyarország",
+    "formHeading": "Írj üzenetet",
+    "form": {
+      "name": "Név",
+      "email": "E-mail cím",
+      "message": "Üzenet",
+      "submit": "Üzenet küldése",
+      "submitting": "Küldés…",
+      "success": "Köszönöm az üzenetet! Hamarosan válaszolok.",
+      "sendError": "Az üzenet küldése nem sikerült. Próbáld újra.",
+      "networkError": "Hálózati hiba történt. Próbáld újra.",
+      "errors": {
+        "nameRequired": "A név megadása kötelező.",
+        "nameMax": "A név legfeljebb {max} karakter lehet.",
+        "emailRequired": "Az e-mail cím megadása kötelező.",
+        "emailMax": "Az e-mail cím legfeljebb {max} karakter lehet.",
+        "emailInvalid": "Érvényes e-mail címet adj meg.",
+        "messageRequired": "Az üzenet megadása kötelező.",
+        "messageMax": "Az üzenet legfeljebb {max} karakter lehet."
+      }
+    }
+  },
+  "impresszum": {
+    "eyebrow": "Jogi információk",
+    "heading": "Impresszum",
+    "lede": "A turicsaba.hu weboldal szolgáltatójának és üzemeltetőjének hivatalos adatai.",
+    "providerHeading": "Szolgáltató adatai",
+    "labels": {
+      "name": "Név",
+      "address": "Székhely",
+      "email": "E-mail",
+      "phone": "Telefonszám",
+      "website": "Weboldal",
+      "hosting": "Tárhelyszolgáltató"
+    },
+    "values": {
+      "name": "Túri Csaba egyéni vállalkozó",
+      "address": "6720 Szeged, Magyarország",
+      "email": "contact@turicsaba.hu",
+      "phone": "+36 20 433 71 95",
+      "website": "https://turicsaba.hu",
+      "hosting": "Hetzner Online GmbH / Cloudflare, Inc."
+    },
+    "copyrightHeading": "Szerzői jogok",
+    "copyrightFirstParagraph": "A weboldalon megjelenő tartalmak — szövegek, képek és egyéb anyagok — szerzői jogi védelem alatt állnak. Azok másolása, terjesztése vagy felhasználása a szerző előzetes írásbeli hozzájárulása nélkül nem megengedett.",
+    "copyrightSecondBefore": "A weboldal működésével kapcsolatos kérdésekkel a ",
+    "copyrightSecondAfter": " címen lehet kapcsolatba lépni."
+  },
+  "privacy": {
+    "eyebrow": "Jogi információk",
+    "heading": "Adatkezelési tájékoztató",
+    "lede": "Ez a tájékoztató összefoglalja, hogyan kezelem a kapcsolatfelvételi űrlapon keresztül megadott személyes adatokat.",
+    "controllerHeading": "Adatkezelő",
+    "controllerBefore": "Az adatok kezelője Túri Csaba egyéni vállalkozó (6720 Szeged, Magyarország). Adatkezelési kérdésekkel a ",
+    "controllerAfter": " címen lehet hozzám fordulni.",
+    "dataHeading": "Kezelt adatok és az adatkezelés célja",
+    "dataText": "A kapcsolatfelvételi űrlap használatakor a név, az e-mail cím és az üzenet szövege kerül megadásra. Ezeket az adatokat kizárólag a megkeresés megválaszolása és a kapcsolatfelvétel lebonyolítása céljából kezelem. Az adatszolgáltatás önkéntes, azonban az űrlap használatához szükséges.",
+    "retentionHeading": "Megőrzési idő",
+    "retentionText": "A megadott adatokat a kapcsolatfelvétel céljának megszűnéséig, de legfeljebb a megkeresés beérkezésétől számított 1 évig őrzöm meg. Ezt követően az adatokat törlöm.",
+    "rightsHeading": "Érintetti jogok",
+    "rightsBefore": "Ön jogosult tájékoztatást kérni a kezelt adatairól, kérheti azok helyesbítését vagy törlését, az adatkezelés korlátozását, valamint élhet tiltakozási jogával. Kérését a ",
+    "rightsAfter": " címen jelezheti. Panasz esetén a Nemzeti Adatvédelmi és Információszabadság Hatósághoz (NAIH) fordulhat.",
+    "contactHeading": "Kapcsolat",
+    "contactBefore": "Adatkezeléssel kapcsolatos kérdéseivel forduljon hozzám bizalommal a ",
+    "contactAfter": " e-mail címen."
+  }
+}

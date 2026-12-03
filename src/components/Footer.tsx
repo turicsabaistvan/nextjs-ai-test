@@ -1,21 +1,23 @@
+"use client";
+
 import Link from "next/link";
 
-const NAV_LINKS = [
-  { href: "/", label: "Főoldal", testId: "footer-home" },
-  { href: "/rolam", label: "Rólam", testId: "footer-about" },
-  { href: "/kapcsolat", label: "Kapcsolat", testId: "footer-contact" },
+import { useDictionary } from "@/context/LanguageContext";
+
+const NAV_ITEMS = [
+  { href: "/", key: "home", testId: "footer-home" },
+  { href: "/rolam", key: "about", testId: "footer-about" },
+  { href: "/kapcsolat", key: "contact", testId: "footer-contact" },
 ] as const;
 
-const LEGAL_LINKS = [
-  { href: "/impresszum", label: "Impresszum", testId: "footer-impresszum" },
-  {
-    href: "/adatvedelem",
-    label: "Adatkezelési tájékoztató",
-    testId: "footer-privacy",
-  },
+const LEGAL_ITEMS = [
+  { href: "/impresszum", key: "impresszum", testId: "footer-impresszum" },
+  { href: "/adatvedelem", key: "privacy", testId: "footer-privacy" },
 ] as const;
 
 export default function Footer() {
+  const dictionary = useDictionary();
+
   return (
     <footer className="site-footer" data-testid="main-footer">
       <div className="footer-grid">
@@ -24,23 +26,21 @@ export default function Footer() {
           className="footer-column footer-brand"
         >
           <h2 className="footer-heading" id="footer-brand-heading">
-            Túri Csaba
+            {dictionary.common.brand}
           </h2>
-          <p className="footer-bio">
-            QA Test Automation, DevOps &amp; AI Automation Specialist
-          </p>
-          <p className="footer-location">Szeged, Magyarország</p>
+          <p className="footer-bio">{dictionary.footer.bio}</p>
+          <p className="footer-location">{dictionary.footer.location}</p>
         </section>
 
         <nav aria-labelledby="footer-nav-heading" className="footer-column">
           <h2 className="footer-heading" id="footer-nav-heading">
-            Navigáció
+            {dictionary.common.navigationLabel}
           </h2>
           <ul className="footer-links">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link data-testid={link.testId} href={link.href}>
-                  {link.label}
+            {NAV_ITEMS.map((item) => (
+              <li key={item.href}>
+                <Link data-testid={item.testId} href={item.href}>
+                  {dictionary.common.nav[item.key]}
                 </Link>
               </li>
             ))}
@@ -49,13 +49,13 @@ export default function Footer() {
 
         <nav aria-labelledby="footer-legal-heading" className="footer-column">
           <h2 className="footer-heading" id="footer-legal-heading">
-            Jogi információk
+            {dictionary.common.legalLabel}
           </h2>
           <ul className="footer-links">
-            {LEGAL_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link data-testid={link.testId} href={link.href}>
-                  {link.label}
+            {LEGAL_ITEMS.map((item) => (
+              <li key={item.href}>
+                <Link data-testid={item.testId} href={item.href}>
+                  {dictionary.common.nav[item.key]}
                 </Link>
               </li>
             ))}
@@ -65,7 +65,7 @@ export default function Footer() {
 
       <div className="footer-bottom">
         <p className="footer-copyright" data-testid="footer-copyright">
-          © 2026 Túri Csaba. Minden jog fenntartva.
+          {dictionary.footer.copyright}
         </p>
       </div>
     </footer>
