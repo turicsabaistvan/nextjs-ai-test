@@ -1,7 +1,12 @@
 name: 01 - AI Feature Implementation & Pages Deploy
+
 on:
-  issues:
-    types: [labeled]
+  push:
+    branches:
+      - main
+    paths:
+      - 'PLAN.md'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -10,155 +15,58 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
 jobs:
-  implement:
-    if: github.event.label.name == 'ai-dev'
+  implement-plan:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Install dependencies & Claude Code
+      - name: Install dependencies and Claude Code
         run: |
           if [ -f package.json ]; then npm ci; fi
           npm install -g @anthropic-ai/claude-code
 
-      - name: Create feature branch
-        run: |
-          git config user.name "ai-dev-bot"
-          git config user.email "ai-bot@turicsaba.hu"
-          git checkout -b "feat/issue-${{ github.event.issue.number }}"
-
-      - name: Run Claude Code with DeepSeek
+      - name: Implement PLAN.md via Claude Code
         env:
           ANTHROPIC_BASE_URL: https://api.deepseek.com/anthropic
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.DEEPSEEK_API_KEY }}
           ANTHROPIC_MODEL: deepseek-chat
           ANTHROPIC_SMALL_FAST_MODEL: deepseek-chat
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
-          PROMPT=$(cat <<'EOF'
-          Implement GitHub Issue #${ISSUE_NUMBER}: ${ISSUE_TITLE}
+          BRANCH="feat/plan-$(date +%Y%m%d-%H%M%S)"
+          git checkout -b "$BRANCH"
 
-          Details:
-          ${ISSUE_BODY}
+          claude -p "Follow .claude/commands/build-from-plan.md. Read PLAN.md and CLAUDE.md, implement the full site according to the plan, verify lint, tsc, and tests, and check off completed items in PLAN.md." \
+            --allowedTools "Bash,Edit,Write,Read,Glob,Grep"
 
-          Write code and tests, then ensure tests pass.
-          EOF
-          )
-          PROMPT="${PROMPT//\$\{ISSUE_NUMBER\}/$ISSUE_NUMBER}"
-          PROMPT="${PROMPT//\$\{ISSUE_TITLE\}/$ISSUE_TITLE}"
-          PROMPT="${PROMPT//\$\{ISSUE_BODY\}/$ISSUE_BODY}"
-          claude -p "$PROMPT" --dangerously-skip-permissions --allowedTools "Bash,Edit,Write,Read,Glob,Grep"
+          git config user.name "ai-dev-bot"
+          git config user.email "ai-bot@turicsaba.hu"
+          git add .
+          git diff --cached --quiet || git commit -m "feat: implement site from PLAN.md"
+          git push origin "$BRANCH"
 
-      - name: Commit, push and open PR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          BRANCH="feat/issue-${{ github.event.issue.number }}"
-          git reset HEAD .github/workflows/ 2>/dev/null || true
-          git checkout -- .github/workflows/ 2>/dev/null || true
-          git add -A
-          git reset HEAD .github/workflows/ 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "feat: implement issue #${{ github.event.issue.number }}"
-            git push -f -u origin "$BRANCH"
-            gh pr create --base main --head "$BRANCH" \
-              --title "feat: implement issue #${{ github.event.issue.number }}" \
-              --body "Automated implementation for #${{ github.event.issue.number }}. Closes #${{ github.event.issue.number }}" || true
-          fi
+      - name: Build static site for GitHub Pages
+        if: ${{ hashFiles('package.json') != '' }}
+        run: npm run build
 
-      - name: Build GitHub Pages site, status & report
-        run: |
-          rm -rf gh-pages-dist playwright-report out
-          mkdir -p gh-pages-dist
-
-          UNIT_STATUS="SKIPPED"
-          E2E_STATUS="SKIPPED"
-          BUILD_ERROR=""
-
-          if [ -f package.json ]; then
-            npm ci
-
-            if npm test; then
-              UNIT_STATUS="PASSED"
-            else
-              UNIT_STATUS="FAILED"
-            fi
-
-            if npx playwright install --with-deps chromium && PLAYWRIGHT_HTML_OPEN=never npx playwright test --reporter=list,html; then
-              E2E_STATUS="PASSED"
-            else
-              E2E_STATUS="FAILED"
-            fi
-
-            if [ -d src/app/api ]; then
-              mv src/app/api /tmp/nextjs_api_backup
-            fi
-
-            if ! GITHUB_PAGES=true npm run build > /tmp/pages_build.log 2>&1; then
-              BUILD_ERROR=$(tail -n 25 /tmp/pages_build.log)
-            fi
-
-            if [ -d /tmp/nextjs_api_backup ]; then
-              mv /tmp/nextjs_api_backup src/app/api
-            fi
-          fi
-
-          if [ -d out ] && [ -f out/index.html ]; then
-            cp -r out/* gh-pages-dist/
-          fi
-
-          touch gh-pages-dist/.nojekyll
-
-          REPORT_LINK_HTML="<p><em>Playwright HTML riport nem jött létre.</em></p>"
-          if [ -f playwright-report/index.html ]; then
-            mkdir -p gh-pages-dist/report
-            cp -r playwright-report/* gh-pages-dist/report/
-            REPORT_LINK_HTML='<p><a href="./report/index.html">Playwright E2E Tesztriport</a></p>'
-          fi
-
-          cat <<EOF > gh-pages-dist/status.html
-          <!DOCTYPE html>
-          <html lang="hu">
-          <head><meta charset="utf-8"><title>AI Dev & QA Status</title></head>
-          <body style="font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 16px">
-            <h1>AI Dev & QA Status</h1>
-            <p><strong>Utolsó Issue:</strong> #${{ github.event.issue.number }} – ${{ github.event.issue.title }}</p>
-            <p><strong>Branch:</strong> <code>feat/issue-${{ github.event.issue.number }}</code></p>
-            <p><strong>Unit tesztek:</strong> <code>${UNIT_STATUS}</code> | <strong>E2E tesztek:</strong> <code>${E2E_STATUS}</code></p>
-            <p><strong>Frissítve:</strong> $(date -u +"%Y-%m-%d %H:%M:%S UTC")</p>
-            ${REPORT_LINK_HTML}
-            <pre style="background:#f4f4f4;padding:12px;overflow:auto">${BUILD_ERROR}</pre>
-          </body>
-          </html>
-          EOF
-
-          if [ ! -f gh-pages-dist/index.html ]; then
-            cp gh-pages-dist/status.html gh-pages-dist/index.html
-          fi
-
-      - name: Setup Pages
+      - name: Configure GitHub Pages
+        if: ${{ hashFiles('out/index.html') != '' }}
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload site artifact to GitHub Pages
+        id: upload_pages_artifact
+        if: ${{ hashFiles('out/index.html') != '' }}
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'gh-pages-dist'
+          path: ./out
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy site to GitHub Pages
         id: deployment
+        if: ${{ hashFiles('out/index.html') != '' && steps.upload_pages_artifact.outcome == 'success' }}
         uses: actions/deploy-pages@v4
