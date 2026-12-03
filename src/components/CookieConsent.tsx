@@ -1,0 +1,175 @@
+"use client";
+
+import Link from "next/link";
+import { useSyncExternalStore } from "react";
+
+export type CookieConsentStatus = "accepted" | "essential";
+
+/**
+ * The server cannot read browser storage, so it renders the banner. After
+ * hydration the client snapshot replaces it and hides the banner for visitors
+ * who already made a choice, without causing a hydration mismatch.
+ */
+type CookieConsentSnapshot = CookieConsentStatus | null;
+
+export const COOKIE_CONSENT_STORAGE_KEY = "cookie_consent_status";
+export const COOKIE_CONSENT_COOKIE_NAME = "cookie_consent";
+
+const COOKIE_CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
+const COOKIE_CONSENT_CHANGE_EVENT = "cookie-consent-change";
+
+export function parseConsentStatus(
+  value: string | null | undefined,
+): CookieConsentStatus | null {
+  return value === "accepted" || value === "essential" ? value : null;
+}
+
+export function readConsentFromCookie(
+  cookieString: string,
+): CookieConsentStatus | null {
+  const prefix = `${COOKIE_CONSENT_COOKIE_NAME}=`;
+
+  for (const part of cookieString.split(";")) {
+    const entry = part.trim();
+
+    if (!entry.startsWith(prefix)) {
+      continue;
+    }
+
+    try {
+      return parseConsentStatus(decodeURIComponent(entry.slice(prefix.length)));
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
+export function serializeConsentCookie(status: CookieConsentStatus): string {
+  return [
+    `${COOKIE_CONSENT_COOKIE_NAME}=${status}`,
+    "Path=/",
+    `Max-Age=${COOKIE_CONSENT_MAX_AGE_SECONDS}`,
+    "SameSite=Lax",
+  ].join("; ");
+}
+
+function readConsentSnapshot(): CookieConsentStatus | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    const stored = parseConsentStatus(
+      window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY),
+    );
+
+    if (stored) {
+      return stored;
+    }
+  } catch {
+    // Storage can be unavailable (e.g. strict privacy modes); use the cookie.
+  }
+
+  return readConsentFromCookie(document.cookie);
+}
+
+function subscribeToConsent(callback: () => void): () => void {
+  window.addEventListener("storage", callback);
+  window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, callback);
+
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, callback);
+  };
+}
+
+function getServerConsentSnapshot(): CookieConsentSnapshot {
+  return null;
+}
+
+export function persistConsent(status: CookieConsentStatus): void {
+  try {
+    window.localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, status);
+  } catch {
+    // The cookie below still remembers the choice when storage is blocked.
+  }
+
+  document.cookie = serializeConsentCookie(status);
+
+  window.dispatchEvent(new Event(COOKIE_CONSENT_CHANGE_EVENT));
+}
+
+export function resetConsent(): void {
+  try {
+    window.localStorage.removeItem(COOKIE_CONSENT_STORAGE_KEY);
+  } catch {
+    // Ignore unavailable storage; the cookie is cleared below.
+  }
+
+  document.cookie = [
+    `${COOKIE_CONSENT_COOKIE_NAME}=`,
+    "Path=/",
+    "Max-Age=0",
+    "SameSite=Lax",
+  ].join("; ");
+
+  window.dispatchEvent(new Event(COOKIE_CONSENT_CHANGE_EVENT));
+}
+
+export default function CookieConsent() {
+  const consent = useSyncExternalStore<CookieConsentSnapshot>(
+    subscribeToConsent,
+    readConsentSnapshot,
+    getServerConsentSnapshot,
+  );
+
+  if (consent !== null) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-describedby="cookie-consent-description"
+      aria-labelledby="cookie-consent-title"
+      className="cookie-consent"
+      data-testid="cookie-consent"
+      role="dialog"
+    >
+      <div className="cookie-consent-inner">
+        <div className="cookie-consent-content">
+          <h2 className="cookie-consent-title" id="cookie-consent-title">
+            Sütik használata
+          </h2>
+          <p className="cookie-consent-text" id="cookie-consent-description">
+            <strong>Elengedhetetlen sütik</strong> biztosítják a weboldal
+            működését, ezért ezeket mindig használjuk. A{" "}
+            <strong>Statisztikai / opcionális sütik</strong> segítenek
+            megérteni, hogyan használod az oldalt, és csak a hozzájárulásoddal
+            kerülnek tárolásra. Részletek az{" "}
+            <Link href="/adatvedelem">Adatkezelési tájékoztató</Link> oldalon.
+          </p>
+        </div>
+        <div className="cookie-consent-actions">
+          <button
+            className="button button-primary cookie-consent-button"
+            data-testid="cookie-accept-all"
+            onClick={() => persistConsent("accepted")}
+            type="button"
+          >
+            Elfogadom mindet
+          </button>
+          <button
+            className="button button-secondary cookie-consent-button"
+            data-testid="cookie-essential-only"
+            onClick={() => persistConsent("essential")}
+            type="button"
+          >
+            Csak elengedhetetlen
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
