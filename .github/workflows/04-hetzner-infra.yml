@@ -1,4 +1,4 @@
-name: 03 - Hetzner Server Provision
+name: 04 - Hetzner Server Provision
 
 on:
   workflow_dispatch:

@@ -1,8 +1,12 @@
 name: 02 - CI Test & Self-Healing Loop
+
 on:
-  push:
-    branches:
-      - 'feat/**'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Target feat/** branch name (e.g. feat/issue-12)"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -15,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.branch }}
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -39,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          BRANCH="${GITHUB_REF#refs/heads/}"
+          BRANCH="${{ inputs.branch }}"
           ISSUE_NUM="${BRANCH#feat/issue-}"
           gh pr list --head "$BRANCH" --json number --jq '.[0].number' | grep -q . || \
           gh pr create --base main --head "$BRANCH" \
@@ -55,7 +60,7 @@ jobs:
           ANTHROPIC_SMALL_FAST_MODEL: deepseek-chat
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          BRANCH="${GITHUB_REF#refs/heads/}"
+          BRANCH="${{ inputs.branch }}"
           ATTEMPTS=$(git log --grep="fix(ai): attempt" --oneline | wc -l)
           if [ "$ATTEMPTS" -ge 2 ]; then
             gh issue create --title "CI Failed after 2 AI fix attempts on $BRANCH" \
@@ -73,4 +78,4 @@ jobs:
           git config user.email "ai-bot@turicsaba.hu"
           git add .
           git commit -m "fix(ai): attempt ${NEXT_ATTEMPT}"
-          git push origin "$BRANCH"
+          git push origin "HEAD:refs/heads/$BRANCH"
