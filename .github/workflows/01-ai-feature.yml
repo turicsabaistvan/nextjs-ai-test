@@ -57,6 +57,9 @@ jobs:
 
       - name: Commit and push branch
         run: |
-          git add .
+          git reset HEAD .github/workflows/ 2>/dev/null || true
+          git checkout -- .github/workflows/ 2>/dev/null || true
+          git add -A
+          git reset HEAD .github/workflows/ 2>/dev/null || true
           git commit -m "feat: implement issue #${{ github.event.issue.number }}" || exit 0
           git push -u origin "feat/issue-${{ github.event.issue.number }}"
