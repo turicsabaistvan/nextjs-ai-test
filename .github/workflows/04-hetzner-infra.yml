@@ -67,8 +67,48 @@ jobs:
             exit 1
           fi
 
+      - name: Restore Terraform state artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: tfstate-${{ inputs.server_name }}
+          path: infra
+
       - name: Terraform Init
         run: terraform init
+
+      - name: Import existing Hetzner server if present
+        if: ${{ inputs.action == 'apply' }}
+        env:
+          HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+          TF_VAR_hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
+          TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          TF_VAR_ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          TF_VAR_ghcr_token: ${{ secrets.GITHUB_TOKEN }}
+          TF_VAR_ghcr_user: ${{ github.actor }}
+          TF_VAR_image_url: ${{ inputs.image_url }}
+          TF_VAR_domain_name: ${{ inputs.domain_name }}
+          TF_VAR_dns_record_name: ${{ inputs.dns_record_name }}
+          TF_VAR_server_name: ${{ inputs.server_name }}
+          TF_VAR_server_type: ${{ inputs.server_type }}
+          TF_VAR_location: ${{ inputs.location }}
+        run: |
+          if terraform state show hcloud_server.app >/dev/null 2>&1; then
+            echo "hcloud_server.app already in state."
+            exit 0
+          fi
+
+          SERVER_ID=$(curl -sf -H "Authorization: Bearer ${HCLOUD_TOKEN}" \
+            "https://api.hetzner.cloud/v1/servers?name=${{ inputs.server_name }}" \
+            | jq -r '.servers[0].id // empty')
+
+          if [ -n "$SERVER_ID" ]; then
+            echo "Found existing server '${{ inputs.server_name }}' (ID: $SERVER_ID). Importing..."
+            terraform import hcloud_server.app "$SERVER_ID"
+          else
+            echo "Server '${{ inputs.server_name }}' does not exist yet. Will create."
+          fi
 
       - name: Terraform Apply or Destroy
         env:
@@ -91,3 +131,13 @@ jobs:
             terraform apply -auto-approve
             terraform output
           fi
+
+      - name: Save Terraform state artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfstate-${{ inputs.server_name }}
+          path: |
+            infra/terraform.tfstate
+            infra/terraform.tfstate.backup
+          if-no-files-found: ignore
