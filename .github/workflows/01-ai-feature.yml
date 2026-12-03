@@ -40,12 +40,13 @@ jobs:
           npm install -g @anthropic-ai/claude-code
 
       - name: Implement issue or PLAN.md via Claude Code
+        id: ai_impl
         env:
           ANTHROPIC_BASE_URL: https://api.deepseek.com/anthropic
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.DEEPSEEK_API_KEY }}
           ANTHROPIC_MODEL: deepseek-chat
           ANTHROPIC_SMALL_FAST_MODEL: deepseek-chat
-          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
@@ -59,9 +60,9 @@ jobs:
           git checkout -B "$BRANCH"
 
           if [ -n "$ISSUE_NUMBER" ]; then
-            PROMPT="Follow .claude/commands/build-from-plan.md. Read PLAN.md and CLAUDE.md. Implement GitHub Issue #${ISSUE_NUMBER}: '${ISSUE_TITLE}'. Details: ${ISSUE_BODY}. Ensure Next.js static export (output: 'export' in next.config) works so ./out/index.html is generated on npm run build, run lint, tsc, and tests, and update PLAN.md."
+            PROMPT="You MUST modify the codebase files directly using Edit/Write tools (do not just explain). Read PLAN.md and CLAUDE.md. Implement GitHub Issue #${ISSUE_NUMBER}: '${ISSUE_TITLE}'. Details: ${ISSUE_BODY}. Ensure Next.js static export (output: 'export' in next.config) works so ./out/index.html is generated on npm run build, run lint, tsc, and tests, and update PLAN.md."
           else
-            PROMPT="Follow .claude/commands/build-from-plan.md. Read PLAN.md and CLAUDE.md, implement the full site according to the plan, ensure Next.js static export (output: 'export' in next.config) works so ./out/index.html is generated on npm run build, verify lint, tsc, and tests, and check off completed items in PLAN.md."
+            PROMPT="You MUST modify the codebase files directly using Edit/Write tools (do not just explain). Read PLAN.md and CLAUDE.md, implement the full site according to the plan, ensure Next.js static export (output: 'export' in next.config) works so ./out/index.html is generated on npm run build, verify lint, tsc, and tests, and check off completed items in PLAN.md."
           fi
 
           claude -p "$PROMPT" \
@@ -71,21 +72,43 @@ jobs:
           git config user.name "ai-dev-bot"
           git config user.email "ai-bot@turicsaba.hu"
           git add .
-          git diff --cached --quiet || git commit -m "feat: implement ${ISSUE_NUMBER:+issue #${ISSUE_NUMBER}}${ISSUE_NUMBER:-PLAN.md}"
+
+          if git diff --cached --quiet; then
+            echo "ERROR: Claude Code did not modify any files. Stopping pipeline."
+            exit 1
+          fi
+
+          git commit -m "feat: implement ${ISSUE_NUMBER:+issue #${ISSUE_NUMBER}}${ISSUE_NUMBER:-PLAN.md}"
           git push -u origin "$BRANCH" --force
+
+          npm run lint
+          npx tsc --noEmit
+          npm test
+
+          PR_NUM=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')
+          if [ -z "$PR_NUM" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "feat: implement ${ISSUE_NUMBER:+issue #${ISSUE_NUMBER}}${ISSUE_NUMBER:-PLAN.md}" \
+              --body "Automated implementation and verification."
+            PR_NUM=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')
+          fi
+
+          gh pr merge "$PR_NUM" --squash --delete-branch
+          git checkout main
+          git pull origin main
 
       - name: Build static site for GitHub Pages
         id: build_pages
+        if: steps.ai_impl.outcome == 'success'
+        env:
+          GITHUB_PAGES: "true"
         run: |
-          if [ -f package.json ]; then
-            npm run build
-          fi
+          npm run build
           if [ -f "out/index.html" ]; then
             echo "has_out=true" >> "$GITHUB_OUTPUT"
           else
-            echo "has_out=false" >> "$GITHUB_OUTPUT"
-            echo "WARNING: out/index.html not found after build. Check next.config output: 'export'."
-            ls -la
+            echo "ERROR: out/index.html not found after build."
+            exit 1
           fi
 
       - name: Configure GitHub Pages
