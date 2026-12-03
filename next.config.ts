@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
 
+const isGithubPages = process.env.GITHUB_PAGES === "true";
+
 const nextConfig: NextConfig = {
-  // Emit a self-contained server bundle for lightweight container images.
-  output: "standalone",
+  output: isGithubPages ? "export" : "standalone",
+  basePath: isGithubPages ? "/nextjs-ai-test" : "",
+  assetPrefix: isGithubPages ? "/nextjs-ai-test/" : undefined,
+  images: {
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;
