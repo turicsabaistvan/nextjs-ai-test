@@ -42,6 +42,20 @@
     "heading": "Túri Csaba",
     "role": "QA Test Automation Engineer · DevOps & AI Automation Specialist · Szeged",
     "lede": "8+ év tapasztalattal építek megbízható teszt- és kiadási folyamatokat. Segítek csapatoknak gyorsabban, magabiztosabban szállítani — a tesztelés automatizálásától a felhős CI/CD megoldásokig.",
+    "availability": "Szabad kapacitás új projektekre",
+    "hero": {
+      "lineBefore": "Megbízható szoftvereket",
+      "lineAfter": "építek. Gyorsabban.",
+      "badgeOne": "8+ év tapasztalat",
+      "badgeTwo": "QA + DevOps",
+      "quote": "A minőség nem utólagos ellenőrzés — a jó folyamat része.",
+      "cardLabel": "Amit kapsz",
+      "cardItems": [
+        "Kiszámítható kiadások",
+        "Automatizált regressziós tesztek",
+        "Átlátható CI/CD folyamatok"
+      ]
+    },
     "actions": {
       "about": "Ismerj meg",
       "contact": "Kapcsolatfelvétel"
@@ -51,9 +65,50 @@
       "records": "rekord",
       "unavailable": "nem elérhető"
     },
+    "metrics": {
+      "label": "Számokban kifejezve",
+      "items": [
+        {
+          "value": "8+",
+          "label": "év tapasztalat",
+          "footnote": "QA és szoftvertesztelés"
+        },
+        {
+          "value": "120+",
+          "label": "leszállított kiadás",
+          "footnote": "CI/CD folyamatokban"
+        },
+        {
+          "value": "40%",
+          "label": "kevesebb regresszió",
+          "footnote": "automatizálással"
+        },
+        {
+          "value": "24h",
+          "label": "válaszidő",
+          "footnote": "munkanapokon"
+        }
+      ]
+    },
+    "logos": {
+      "label": "Ezekkel a technológiákkal dolgozom nap mint nap",
+      "items": [
+        "Robot Framework",
+        "Playwright",
+        "GitHub Actions",
+        "Jenkins",
+        "Docker",
+        "Katalon Studio",
+        "Next.js",
+        "Linux"
+      ]
+    },
     "expertise": {
-      "heading": "Szakterületek",
+      "eyebrow": "Szolgáltatások",
+      "heading": "Amit a csapatodba hozok",
+      "lede": "A stratégia felállításától a működő automatizálásig — négy fókuszterületen segítek.",
       "toolsLabel": "eszközök",
+      "ctaLabel": "Beszéljük meg",
       "items": [
         {
           "title": "Test Automation",
@@ -69,8 +124,100 @@
           "title": "AI Workflows",
           "description": "AI-alapú munkafolyamatok teszteléshez, dokumentációhoz és ismétlődő fejlesztői feladatokhoz — emberi kontrollal.",
           "tags": ["AI automatizálás", "Prompt tervezés", "Next.js"]
+        },
+        {
+          "title": "Quality Audit",
+          "description": "Átvilágítom a tesztfolyamataidat, kiszűröm a lassító tényezőket, és intézkedési tervet adok a minőség javítására.",
+          "tags": ["Teszt stratégia", "Folyamat audit", "Metrikák"]
         }
       ]
+    },
+    "process": {
+      "eyebrow": "Hogyan dolgozom",
+      "heading": "Négy lépés a megbízható kiadásig",
+      "lede": "Átlátható, kollaboratív folyamat, amelyben minden döntés mérhető eredményt ad.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Felfedezés",
+          "description": "Megértem a terméket, a folyamatokat és a kockázatokat. Közösen tisztázzuk, mi számít sikernek."
+        },
+        {
+          "number": "02",
+          "title": "Tervezés és építés",
+          "description": "Tesztstratégiát és automatizálási keretrendszert tervezek, majd apró, szállítható lépésekben építem meg."
+        },
+        {
+          "number": "03",
+          "title": "Validálás",
+          "description": "CI folyamatba kötött tesztekkel, kódminőségi kapukkal és riportokkal bizonyítom, hogy a rendszer stabil."
+        },
+        {
+          "number": "04",
+          "title": "Iteráció",
+          "description": "Mérjük az eredményeket, finomítjuk a lefedettséget, és átadjuk a tudást a csapatnak, hogy önállóan vigyék tovább."
+        }
+      ]
+    },
+    "work": {
+      "eyebrow": "Esettanulmányok",
+      "heading": "Válogatott munkák",
+      "lede": "Néhány példa arra, hogyan alakultak a lassú, kézi folyamatok megbízható, automatizált rendszerekké.",
+      "items": [
+        {
+          "title": "Regressziós tesztcsomag újraépítése",
+          "category": "Test Automation · SaaS",
+          "description": "Egy 300+ tesztes, instabil Robot Framework csomagot alakítottunk át gyors, párhuzamosan futó Playwright tesztekké.",
+          "metric": "70%-kal rövidebb futtatási idő"
+        },
+        {
+          "title": "CI/CD folyamat konszolidálás",
+          "category": "DevOps · Fintech",
+          "description": "A széttöredezett Jenkins jobokat egységes GitHub Actions workflow-ba rendeztük, minőségi kapukkal és automatikus riportokkal.",
+          "metric": "Napi 3 kiadás, kézi beavatkozás nélkül"
+        },
+        {
+          "title": "AI asszisztens a tesztelésben",
+          "category": "AI Workflow · E-commerce",
+          "description": "AI-alapú teszteset-generálást és dokumentációfrissítést vezettünk be, emberi felülvizsgálattal a folyamat minden pontján.",
+          "metric": "2× gyorsabb teszttervezés"
+        }
+      ],
+      "testimonial": {
+        "quote": "Csaba nem csak automatizált — megértette az üzleti kockázatainkat, és olyan folyamatot épített, amit a csapat azóta is magabiztosan használ.",
+        "author": "Fejlesztési vezető",
+        "role": "Nemzetközi SaaS vállalat"
+      }
+    },
+    "faq": {
+      "eyebrow": "GYIK",
+      "heading": "Gyakori kérdések",
+      "lede": "Ha valamire nem találod a választ, írj bátran — szívesen segítek.",
+      "items": [
+        {
+          "question": "Milyen projektekben tudsz segíteni?",
+          "answer": "Teszt automatizálásban, CI/CD folyamatok kialakításában és optimalizálásában, minőségbiztosítási auditokban, valamint AI-alapú munkafolyamatok bevezetésében. Kisebb, célzott feladatoktól a hosszú távú együttműködésig egyaránt dolgozom."
+        },
+        {
+          "question": "Hogyan indul egy együttműködés?",
+          "answer": "Egy rövid, ingyenes konzultációval kezdünk, ahol átbeszéljük a célokat és a jelenlegi folyamatokat. Ezután egy világos, mérföldkövekre bontott ajánlatot készítek, így már az elején látod, mi mennyi időt és erőforrást igényel."
+        },
+        {
+          "question": "Távolról is dolgozol?",
+          "answer": "Igen. Szegedről dolgozom, de a legtöbb ügyféllel távoli kapcsolattartással működöm együtt. Az időzónák és a kommunikációs csatornák egyeztetése után a napi munka gördülékenyen megy."
+        },
+        {
+          "question": "Mennyi idő alatt látszik eredmény?",
+          "answer": "A legtöbb projektnél 1–2 héten belül megjelennek az első kézzelfogható eredmények, például egy működő tesztcsomag vagy egy automatizált CI lépés. A teljes bevezetés a komplexitástól függően 4–12 hét."
+        }
+      ]
+    },
+    "contact": {
+      "eyebrow": "Kapcsolat",
+      "heading": "Kezdjük el a következő projektet",
+      "lede": "Írj néhány sort a kihívásodról, és egy munkanapon belül jelentkezem egy konkrét következő lépéssel.",
+      "detailsHeading": "Közvetlen elérhetőség",
+      "formHeading": "Írj üzenetet"
     },
     "cta": {
       "heading": "Dolgozzunk együtt",
