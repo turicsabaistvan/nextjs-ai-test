@@ -14,7 +14,7 @@ on:
       server_name:
         description: "Hetzner server name"
         required: true
-        default: "nextjs-ai-hetzner-2"
+        default: "nextjs-ai-hetzner"
         type: string
       server_type:
         description: "Hetzner server type"
@@ -26,14 +26,14 @@ on:
         required: true
         default: "fsn1"
         type: string
-  workflow_run:
-    workflows: ["04 - Build and Push Docker Image"]
-    types:
-      - completed
+      image_url:
+        description: "Docker image URL"
+        required: true
+        default: "ghcr.io/turicsabaistvan/nextjs-ai-test:latest"
+        type: string
 
 jobs:
   terraform:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -60,35 +60,16 @@ jobs:
       - name: Terraform Apply or Destroy
         env:
           TF_VAR_hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
-          TF_VAR_server_name: ${{ inputs.server_name || 'nextjs-ai-hetzner-2' }}
-          TF_VAR_server_type: ${{ inputs.server_type || 'cx23' }}
-          TF_VAR_location: ${{ inputs.location || 'fsn1' }}
+          TF_VAR_ghcr_token: ${{ secrets.GITHUB_TOKEN }}
+          TF_VAR_ghcr_user: ${{ github.actor }}
+          TF_VAR_image_url: ${{ inputs.image_url }}
+          TF_VAR_server_name: ${{ inputs.server_name }}
+          TF_VAR_server_type: ${{ inputs.server_type }}
+          TF_VAR_location: ${{ inputs.location }}
         run: |
           if [ "${{ inputs.action }}" = "destroy" ]; then
             terraform destroy -auto-approve
           else
             terraform apply -auto-approve
-            SERVER_IP=$(terraform output -raw server_ipv4)
-            echo "SERVER_IP=$SERVER_IP" >> "$GITHUB_ENV"
+            terraform output
           fi
-
-      - name: Deploy container to Hetzner server
-        if: inputs.action != 'destroy' && env.SERVER_IP != ''
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_USER: ${{ github.actor }}
-          IMAGE_TAG: ghcr.io/${{ github.repository }}:latest
-        run: |
-          mkdir -p ~/.ssh
-          printf "%s\n" "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$SERVER_IP" >> ~/.ssh/known_hosts 2>/dev/null
-
-          ssh -i ~/.ssh/id_ed25519 root@"$SERVER_IP" bash -s <<EOF
-            set -e
-            echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
-            docker pull "$IMAGE_TAG"
-            docker rm -f app 2>/dev/null || true
-            docker run -d --name app --restart unless-stopped -p 80:3000 "$IMAGE_TAG"
-          EOF
