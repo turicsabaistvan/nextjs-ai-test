@@ -31,6 +31,16 @@ on:
         required: true
         default: "ghcr.io/turicsabaistvan/nextjs-ai-test:latest"
         type: string
+      domain_name:
+        description: "Target HTTPS domain"
+        required: true
+        default: "nextjs-ai-template.turicsaba.hu"
+        type: string
+      dns_record_name:
+        description: "Cloudflare DNS record name"
+        required: true
+        default: "nextjs-ai-template"
+        type: string
 
 jobs:
   terraform:
@@ -48,9 +58,11 @@ jobs:
       - name: Validate secrets
         env:
           HCLOUD_TOKEN_VAL: ${{ secrets.HCLOUD_TOKEN }}
+          CF_TOKEN_VAL: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ZONE_VAL: ${{ secrets.CLOUDFLARE_ZONE_ID }}
         run: |
-          if [ -z "$HCLOUD_TOKEN_VAL" ]; then
-            echo "ERROR: HCLOUD_TOKEN secret is empty or missing."
+          if [ -z "$HCLOUD_TOKEN_VAL" ] || [ -z "$CF_TOKEN_VAL" ] || [ -z "$CF_ZONE_VAL" ]; then
+            echo "ERROR: Missing required secrets (HCLOUD_TOKEN, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID)."
             exit 1
           fi
 
@@ -60,9 +72,13 @@ jobs:
       - name: Terraform Apply or Destroy
         env:
           TF_VAR_hcloud_token: ${{ secrets.HCLOUD_TOKEN }}
+          TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           TF_VAR_ghcr_token: ${{ secrets.GITHUB_TOKEN }}
           TF_VAR_ghcr_user: ${{ github.actor }}
           TF_VAR_image_url: ${{ inputs.image_url }}
+          TF_VAR_domain_name: ${{ inputs.domain_name }}
+          TF_VAR_dns_record_name: ${{ inputs.dns_record_name }}
           TF_VAR_server_name: ${{ inputs.server_name }}
           TF_VAR_server_type: ${{ inputs.server_type }}
           TF_VAR_location: ${{ inputs.location }}
