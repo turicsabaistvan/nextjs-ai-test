@@ -54,10 +54,19 @@ resource "hcloud_server" "app" {
       - curl
       - gnupg
     write_files:
+      - path: /etc/caddy/origin.pem
+        permissions: "0644"
+        encoding: b64
+        content: ${base64encode(var.cloudflare_origin_cert)}
+      - path: /etc/caddy/origin.key
+        permissions: "0600"
+        encoding: b64
+        content: ${base64encode(var.cloudflare_origin_key)}
       - path: /etc/caddy/Caddyfile
         permissions: "0644"
         content: |
           ${var.domain_name} {
+            tls /etc/caddy/origin.pem /etc/caddy/origin.key
             reverse_proxy 127.0.0.1:3000
           }
     runcmd:
@@ -72,7 +81,7 @@ resource "hcloud_server" "app" {
       - docker pull "${var.image_url}"
       - docker rm -f app caddy 2>/dev/null || true
       - docker run -d --name app --restart unless-stopped -p 127.0.0.1:3000:3000 "${var.image_url}"
-      - docker run -d --name caddy --restart unless-stopped --network host -v /etc/caddy/Caddyfile:/etc/caddy/Caddyfile:ro -v caddy_data:/data -v caddy_config:/config caddy:alpine caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+      - docker run -d --name caddy --restart unless-stopped --network host -v /etc/caddy:/etc/caddy:ro -v caddy_data:/data -v caddy_config:/config caddy:alpine caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
   EOF
 }
 
