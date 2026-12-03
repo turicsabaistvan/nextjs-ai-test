@@ -13,6 +13,16 @@ variable "cloudflare_zone_id" {
   sensitive = true
 }
 
+variable "cloudflare_origin_cert" {
+  type      = string
+  sensitive = true
+}
+
+variable "cloudflare_origin_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "domain_name" {
   type    = string
   default = "nextjs-ai-template.turicsaba.hu"
