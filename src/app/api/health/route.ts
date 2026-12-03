@@ -1,4 +1,6 @@
-export const dynamic = "force-dynamic";
+// Required for `output: "export"`: statically exported route handlers must opt
+// into `force-static`. The JSON payload is generated during the build.
+export const dynamic = "force-static";
 
 /**
  * Liveness probe consumed by the homepage status overview and infrastructure.

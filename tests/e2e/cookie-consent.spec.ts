@@ -147,3 +147,56 @@ test.describe("cookie consent banner", () => {
     await expect(page.getByTestId(BANNER_TEST_ID)).toBeVisible();
   });
 });
+
+test.describe("cookie consent banner without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("is rendered in the static HTML", async ({ page }) => {
+    await page.goto("/");
+
+    const banner = page.getByTestId(BANNER_TEST_ID);
+    await expect(banner).toBeVisible();
+    await expect(page.getByTestId("cookie-accept-all")).toBeVisible();
+    await expect(page.getByTestId("cookie-essential-only")).toBeVisible();
+  });
+});
+
+test.describe("cookie consent banner on mobile", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("is fully visible and sits above the page chrome", async ({ page }) => {
+    await page.goto("/");
+
+    const banner = page.getByTestId(BANNER_TEST_ID);
+    await expect(banner).toBeVisible();
+    await expect(page.getByTestId("cookie-accept-all")).toBeVisible();
+    await expect(page.getByTestId("cookie-essential-only")).toBeVisible();
+
+    const box = await banner.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390 + 1);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(844 + 1);
+
+    // The banner must be the topmost element at its own centre; a sticky
+    // header or another overlay covering it would fail this check.
+    const bannerIsTopmost = await page.evaluate(() => {
+      const element = document.querySelector('[data-testid="cookie-consent"]');
+
+      if (!element) {
+        return false;
+      }
+
+      const rect = element.getBoundingClientRect();
+      const topmost = document.elementFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+
+      return Boolean(topmost?.closest('[data-testid="cookie-consent"]'));
+    });
+
+    expect(bannerIsTopmost).toBe(true);
+  });
+});

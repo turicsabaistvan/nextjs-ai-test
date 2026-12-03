@@ -12,6 +12,9 @@ RUN npm ci
 
 # ---- Build ----------------------------------------------------------------
 FROM base AS builder
+# The Next.js build defaults to a static export for GitHub Pages; the Docker
+# runtime serves the app with `node server.js`, so request the standalone build.
+ENV NEXT_OUTPUT=standalone
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

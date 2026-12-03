@@ -60,15 +60,21 @@ describe("CookieConsent", () => {
     clearConsentCookie();
   });
 
-  it("renders the banner in the server markup", () => {
+  it("renders a usable banner in the server markup", () => {
     const html = renderToStaticMarkup(
       <LanguageProvider>
         <CookieConsent />
       </LanguageProvider>,
     );
 
+    // The banner and its controls must exist before hydration so static
+    // exports still show it when JavaScript is slow or unavailable.
     expect(html).toContain('data-testid="cookie-consent"');
+    expect(html).toContain('role="dialog"');
     expect(html).toContain("Sütik használata");
+    expect(html).toContain('data-testid="cookie-accept-all"');
+    expect(html).toContain('data-testid="cookie-essential-only"');
+    expect(html).toContain('href="/adatvedelem"');
   });
 
   it("renders the banner with Hungarian copy and the privacy link when no choice is stored", () => {

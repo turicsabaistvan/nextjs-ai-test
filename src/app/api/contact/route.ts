@@ -1,7 +1,10 @@
 import { validateContactPayload } from "@/lib/contact";
 import { insertContactSubmission } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
+// Static export cannot ship an on-demand POST endpoint. `force-static` keeps
+// `npm run build` (output: "export") working; the handler still runs under
+// `next dev` and the standalone Docker server, where requests are dynamic.
+export const dynamic = "force-static";
 
 function fail(error: string): Response {
   return Response.json(
