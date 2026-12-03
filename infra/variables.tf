@@ -3,11 +3,6 @@ variable "hcloud_token" {
   sensitive = true
 }
 
-variable "ssh_public_key" {
-  type      = string
-  sensitive = true
-}
-
 variable "server_name" {
   type    = string
   default = "nextjs-ai-hetzner"
