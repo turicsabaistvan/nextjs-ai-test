@@ -85,17 +85,20 @@ jobs:
           npx tsc --noEmit
           npm test
 
-          PR_NUM=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')
-          if [ -z "$PR_NUM" ]; then
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -z "$EXISTING_PR" ]; then
+            if [ -n "$ISSUE_NUMBER" ]; then
+              BODY="Automated implementation for #${ISSUE_NUMBER}.
+
+Closes #${ISSUE_NUMBER}"
+            else
+              BODY="Automated implementation from PLAN.md."
+            fi
+
             gh pr create --base main --head "$BRANCH" \
               --title "feat: implement ${ISSUE_NUMBER:+issue #${ISSUE_NUMBER}}${ISSUE_NUMBER:-PLAN.md}" \
-              --body "Automated implementation and verification."
-            PR_NUM=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')
+              --body "$BODY"
           fi
-
-          gh pr merge "$PR_NUM" --squash --delete-branch
-          git checkout main
-          git pull origin main
 
       - name: Build static site for GitHub Pages
         id: build_pages
