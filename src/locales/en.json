@@ -42,6 +42,20 @@
     "heading": "Túri Csaba",
     "role": "QA Test Automation Engineer · DevOps & AI Automation Specialist · Szeged",
     "lede": "With 8+ years of experience, I build reliable testing and release pipelines. I help teams ship faster and more confidently — from test automation to cloud CI/CD solutions.",
+    "availability": "Available for new projects",
+    "hero": {
+      "lineBefore": "I build reliable software",
+      "lineAfter": "that ships faster.",
+      "badgeOne": "8+ years of experience",
+      "badgeTwo": "QA + DevOps",
+      "quote": "Quality is not a final check — it is part of a good process.",
+      "cardLabel": "What you get",
+      "cardItems": [
+        "Predictable releases",
+        "Automated regression suites",
+        "Transparent CI/CD pipelines"
+      ]
+    },
     "actions": {
       "about": "Get to know me",
       "contact": "Get in touch"
@@ -51,9 +65,50 @@
       "records": "records",
       "unavailable": "unavailable"
     },
+    "metrics": {
+      "label": "In numbers",
+      "items": [
+        {
+          "value": "8+",
+          "label": "years of experience",
+          "footnote": "QA and software testing"
+        },
+        {
+          "value": "120+",
+          "label": "releases shipped",
+          "footnote": "through CI/CD pipelines"
+        },
+        {
+          "value": "40%",
+          "label": "fewer regressions",
+          "footnote": "thanks to automation"
+        },
+        {
+          "value": "24h",
+          "label": "response time",
+          "footnote": "on business days"
+        }
+      ]
+    },
+    "logos": {
+      "label": "Technologies I work with every day",
+      "items": [
+        "Robot Framework",
+        "Playwright",
+        "GitHub Actions",
+        "Jenkins",
+        "Docker",
+        "Katalon Studio",
+        "Next.js",
+        "Linux"
+      ]
+    },
     "expertise": {
-      "heading": "Expertise",
+      "eyebrow": "Services",
+      "heading": "What I bring to your team",
+      "lede": "From setting the strategy to running automation in production — I help across four focus areas.",
       "toolsLabel": "tools",
+      "ctaLabel": "Let's talk",
       "items": [
         {
           "title": "Test Automation",
@@ -69,8 +124,100 @@
           "title": "AI Workflows",
           "description": "AI-powered workflows for testing, documentation and repetitive development tasks — with human oversight.",
           "tags": ["AI automation", "Prompt engineering", "Next.js"]
+        },
+        {
+          "title": "Quality Audit",
+          "description": "I review your testing process, surface the bottlenecks and deliver an action plan that measurably improves quality.",
+          "tags": ["Test strategy", "Process audit", "Metrics"]
         }
       ]
+    },
+    "process": {
+      "eyebrow": "How I work",
+      "heading": "Four steps to a reliable release",
+      "lede": "A transparent, collaborative process where every decision produces a measurable result.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Discovery",
+          "description": "I learn the product, the workflows and the risks. Together we define what success looks like."
+        },
+        {
+          "number": "02",
+          "title": "Design & build",
+          "description": "I design the test strategy and automation framework, then build it in small, shippable increments."
+        },
+        {
+          "number": "03",
+          "title": "Validation",
+          "description": "Tests wired into CI, quality gates and reports prove that the system is stable."
+        },
+        {
+          "number": "04",
+          "title": "Iteration",
+          "description": "We measure outcomes, refine coverage and hand over the knowledge so your team can carry it forward."
+        }
+      ]
+    },
+    "work": {
+      "eyebrow": "Case studies",
+      "heading": "Selected work",
+      "lede": "A few examples of slow, manual processes becoming reliable, automated systems.",
+      "items": [
+        {
+          "title": "Rebuilding a regression suite",
+          "category": "Test Automation · SaaS",
+          "description": "We turned a flaky 300+ test Robot Framework suite into fast, parallel Playwright tests.",
+          "metric": "70% shorter runtime"
+        },
+        {
+          "title": "Consolidating CI/CD",
+          "category": "DevOps · Fintech",
+          "description": "Scattered Jenkins jobs became one GitHub Actions workflow with quality gates and automatic reporting.",
+          "metric": "3 releases a day, hands-free"
+        },
+        {
+          "title": "An AI assistant for testing",
+          "category": "AI Workflow · E-commerce",
+          "description": "We introduced AI-assisted test generation and documentation updates, with human review at every step.",
+          "metric": "2× faster test planning"
+        }
+      ],
+      "testimonial": {
+        "quote": "Csaba did more than automate — he understood our business risks and built a process the team still uses with confidence.",
+        "author": "Engineering lead",
+        "role": "International SaaS company"
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "heading": "Frequently asked questions",
+      "lede": "If you cannot find the answer, get in touch — I am happy to help.",
+      "items": [
+        {
+          "question": "What kind of projects can you help with?",
+          "answer": "Test automation, building and optimizing CI/CD pipelines, quality assurance audits and introducing AI-powered workflows. I work on small, focused tasks as well as long-term engagements."
+        },
+        {
+          "question": "How does an engagement start?",
+          "answer": "We start with a short, free consultation to discuss your goals and current processes. I then prepare a clear proposal split into milestones, so you can see the effort and timeline from the beginning."
+        },
+        {
+          "question": "Do you work remotely?",
+          "answer": "Yes. I am based in Szeged but work remotely with most clients. Once time zones and communication channels are agreed, day-to-day collaboration runs smoothly."
+        },
+        {
+          "question": "How quickly will we see results?",
+          "answer": "Most projects show the first tangible results within 1–2 weeks, such as a working test suite or an automated CI step. Full adoption takes 4–12 weeks depending on complexity."
+        }
+      ]
+    },
+    "contact": {
+      "eyebrow": "Contact",
+      "heading": "Let's start your next project",
+      "lede": "Send a few lines about your challenge and I will come back within one business day with a concrete next step.",
+      "detailsHeading": "Direct contact",
+      "formHeading": "Send a message"
     },
     "cta": {
       "heading": "Let's work together",
