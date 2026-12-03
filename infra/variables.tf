@@ -13,6 +13,11 @@ variable "cloudflare_zone_id" {
   sensitive = true
 }
 
+variable "ssh_private_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "domain_name" {
   type    = string
   default = "nextjs-ai-template.turicsaba.hu"
