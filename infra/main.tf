@@ -45,4 +45,17 @@ resource "hcloud_server" "app" {
   image        = var.image
   ssh_keys     = [data.hcloud_ssh_key.deployer.id]
   firewall_ids = [local.resolved_firewall_id]
+
+  user_data = <<-EOF
+    #cloud-config
+    package_update: true
+    packages:
+      - ca-certificates
+      - curl
+      - gnupg
+      - docker.io
+      - docker-compose-plugin
+    runcmd:
+      - systemctl enable --now docker
+  EOF
 }
