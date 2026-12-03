@@ -81,14 +81,13 @@ jobs:
               --body "Automated implementation for #${{ github.event.issue.number }}. Closes #${{ github.event.issue.number }}" || true
           fi
 
-      - name: Build GitHub Pages report & app artifacts
+      - name: Build GitHub Pages site, status & report
         run: |
           rm -rf gh-pages-dist playwright-report out
           mkdir -p gh-pages-dist
 
           UNIT_STATUS="SKIPPED"
           E2E_STATUS="SKIPPED"
-          APP_EXPORT_STATUS="SKIPPED"
 
           if [ -f package.json ]; then
             npm ci
@@ -105,49 +104,48 @@ jobs:
               E2E_STATUS="FAILED"
             fi
 
-            # Statikus export kísérlet külön alkönyvtárba (ha a projekt támogatja)
-            if NEXT_EXPORT=1 npx next typegen && npm run build; then
-              if [ -d out ]; then
-                mkdir -p gh-pages-dist/app
-                cp -r out/* gh-pages-dist/app/
-                APP_EXPORT_STATUS="EXPORTED"
-              else
-                APP_EXPORT_STATUS="NO_STATIC_OUT"
-              fi
-            else
-              APP_EXPORT_STATUS="BUILD_FAILED"
+            if [ -d src/app/api ]; then
+              mv src/app/api /tmp/nextjs_api_backup
+            fi
+
+            GITHUB_PAGES=true npm run build || true
+
+            if [ -d /tmp/nextjs_api_backup ]; then
+              mv /tmp/nextjs_api_backup src/app/api
             fi
           fi
+
+          if [ -d out ] && [ -f out/index.html ]; then
+            cp -r out/* gh-pages-dist/
+          fi
+
+          touch gh-pages-dist/.nojekyll
 
           REPORT_LINK_HTML="<p><em>Playwright HTML riport nem jött létre.</em></p>"
           if [ -f playwright-report/index.html ]; then
             mkdir -p gh-pages-dist/report
             cp -r playwright-report/* gh-pages-dist/report/
-            REPORT_LINK_HTML='<li><a href="./report/index.html">Playwright E2E Tesztriport</a></li>'
+            REPORT_LINK_HTML='<p><a href="./report/index.html">Playwright E2E Tesztriport</a></p>'
           fi
 
-          APP_LINK_HTML="<li><em>Statikus oldal nem került exportálásra (<code>${APP_EXPORT_STATUS}</code>).</em></li>"
-          if [ -f gh-pages-dist/app/index.html ]; then
-            APP_LINK_HTML='<li><a href="./app/index.html">Oldal (statikus előnézet)</a></li>'
-          fi
-
-          cat <<EOF > gh-pages-dist/index.html
+          cat <<EOF > gh-pages-dist/status.html
           <!DOCTYPE html>
           <html lang="hu">
-          <head><meta charset="utf-8"><title>AI Dev & QA Hub</title></head>
+          <head><meta charset="utf-8"><title>AI Dev & QA Status</title></head>
           <body style="font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 16px">
-            <h1>AI Dev & QA Hub</h1>
+            <h1>AI Dev & QA Status</h1>
             <p><strong>Utolsó Issue:</strong> #${{ github.event.issue.number }} – ${{ github.event.issue.title }}</p>
             <p><strong>Branch:</strong> <code>feat/issue-${{ github.event.issue.number }}</code></p>
-            <p><strong>Unit tesztek:</strong> <code>${UNIT_STATUS}</code> | <strong>E2E tesztek:</strong> <code>${E2E_STATUS}</code> | <strong>App export:</strong> <code>${APP_EXPORT_STATUS}</code></p>
+            <p><strong>Unit tesztek:</strong> <code>${UNIT_STATUS}</code> | <strong>E2E tesztek:</strong> <code>${E2E_STATUS}</code></p>
             <p><strong>Frissítve:</strong> $(date -u +"%Y-%m-%d %H:%M:%S UTC")</p>
-            <ul>
-              ${REPORT_LINK_HTML}
-              ${APP_LINK_HTML}
-            </ul>
+            ${REPORT_LINK_HTML}
           </body>
           </html>
           EOF
+
+          if [ ! -f gh-pages-dist/index.html ]; then
+            cp gh-pages-dist/status.html gh-pages-dist/index.html
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
