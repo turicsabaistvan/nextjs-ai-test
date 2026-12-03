@@ -1,0 +1,166 @@
+// @vitest-environment jsdom
+
+import type { ReactNode } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import CookieConsent, {
+  COOKIE_CONSENT_COOKIE_NAME,
+  COOKIE_CONSENT_STORAGE_KEY,
+  parseConsentStatus,
+  readConsentFromCookie,
+  resetConsent,
+  serializeConsentCookie,
+} from "@/components/CookieConsent";
+
+vi.mock("next/link", async () => {
+  const React = await import("react");
+
+  return {
+    default: ({
+      children,
+      href,
+      ...rest
+    }: { children?: ReactNode; href: string } & Record<string, unknown>) =>
+      React.createElement("a", { href, ...rest }, children),
+  };
+});
+
+function clearConsentCookie(): void {
+  document.cookie = `${COOKIE_CONSENT_COOKIE_NAME}=; Path=/; Max-Age=0`;
+}
+
+function readCookieValue(): string | null {
+  const prefix = `${COOKIE_CONSENT_COOKIE_NAME}=`;
+
+  for (const part of document.cookie.split(";")) {
+    const entry = part.trim();
+
+    if (entry.startsWith(prefix)) {
+      return entry.slice(prefix.length);
+    }
+  }
+
+  return null;
+}
+
+describe("CookieConsent", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    clearConsentCookie();
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+    clearConsentCookie();
+  });
+
+  it("renders the banner in the server markup", () => {
+    const html = renderToStaticMarkup(<CookieConsent />);
+
+    expect(html).toContain('data-testid="cookie-consent"');
+    expect(html).toContain("Sütik használata");
+  });
+
+  it("renders the banner with Hungarian copy and the privacy link when no choice is stored", () => {
+    render(<CookieConsent />);
+
+    const banner = screen.getByTestId("cookie-consent");
+
+    expect(banner).toBeTruthy();
+    expect(banner.getAttribute("role")).toBe("dialog");
+    expect(banner.textContent).toContain("Elengedhetetlen sütik");
+    expect(banner.textContent).toContain("Statisztikai / opcionális sütik");
+    expect(banner.textContent).toContain("Elfogadom mindet");
+    expect(banner.textContent).toContain("Csak elengedhetetlen");
+
+    const privacyLink = screen.getByRole("link", {
+      name: "Adatkezelési tájékoztató",
+    });
+    expect(privacyLink.getAttribute("href")).toBe("/adatvedelem");
+  });
+
+  it("persists full consent and hides the banner when accepting all", () => {
+    render(<CookieConsent />);
+
+    fireEvent.click(screen.getByTestId("cookie-accept-all"));
+
+    expect(screen.queryByTestId("cookie-consent")).toBeNull();
+    expect(window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBe(
+      "accepted",
+    );
+    expect(readCookieValue()).toBe("accepted");
+  });
+
+  it("persists essential-only consent and hides the banner", () => {
+    render(<CookieConsent />);
+
+    fireEvent.click(screen.getByTestId("cookie-essential-only"));
+
+    expect(screen.queryByTestId("cookie-consent")).toBeNull();
+    expect(window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBe(
+      "essential",
+    );
+    expect(readCookieValue()).toBe("essential");
+  });
+
+  it("does not render when a choice is already stored in localStorage", () => {
+    window.localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, "accepted");
+
+    render(<CookieConsent />);
+
+    expect(screen.queryByTestId("cookie-consent")).toBeNull();
+  });
+
+  it("falls back to the consent cookie when localStorage is empty", () => {
+    document.cookie = `${COOKIE_CONSENT_COOKIE_NAME}=essential; Path=/`;
+
+    render(<CookieConsent />);
+
+    expect(screen.queryByTestId("cookie-consent")).toBeNull();
+  });
+
+  it("shows the banner again after the stored consent is reset", () => {
+    render(<CookieConsent />);
+
+    fireEvent.click(screen.getByTestId("cookie-accept-all"));
+    expect(screen.queryByTestId("cookie-consent")).toBeNull();
+
+    act(() => {
+      resetConsent();
+    });
+
+    expect(screen.getByTestId("cookie-consent")).toBeTruthy();
+    expect(window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBeNull();
+    expect(readCookieValue()).toBeNull();
+  });
+});
+
+describe("cookie consent helpers", () => {
+  it("parses only the known consent values", () => {
+    expect(parseConsentStatus("accepted")).toBe("accepted");
+    expect(parseConsentStatus("essential")).toBe("essential");
+    expect(parseConsentStatus("other")).toBeNull();
+    expect(parseConsentStatus(null)).toBeNull();
+    expect(parseConsentStatus(undefined)).toBeNull();
+  });
+
+  it("reads the consent value from a cookie string", () => {
+    expect(
+      readConsentFromCookie("theme=dark; cookie_consent=accepted; lang=hu"),
+    ).toBe("accepted");
+    expect(readConsentFromCookie("cookie_consent=essential")).toBe("essential");
+    expect(readConsentFromCookie("theme=dark")).toBeNull();
+  });
+
+  it("serializes the consent cookie with path, lifetime and SameSite", () => {
+    const cookie = serializeConsentCookie("accepted");
+
+    expect(cookie).toContain("cookie_consent=accepted");
+    expect(cookie).toContain("Path=/");
+    expect(cookie).toContain("Max-Age=31536000");
+    expect(cookie).toContain("SameSite=Lax");
+  });
+});
