@@ -1442,13 +1442,77 @@ body:has(.cookie-consent) {
   border-color: var(--inverse-text);
 }
 
+/* ---------- Scroll to top ---------- */
+
+.scroll-to-top {
+  align-items: center;
+  background: var(--inverse-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  box-shadow: var(--shadow);
+  color: var(--inverse-text);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  height: 3rem;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  position: fixed;
+  right: max(1.5rem, env(safe-area-inset-right));
+  /* Above page content but below the cookie banner (z-index 50), so the
+     banner always wins when both share the bottom of the viewport. */
+  z-index: 40;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+  width: 3rem;
+}
+
+.scroll-to-top:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(-2px);
+}
+
+.scroll-to-top:active {
+  transform: translateY(0);
+}
+
+.scroll-to-top:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.scroll-to-top-icon {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* The consent banner owns the bottom of the viewport. Hide the button while
+   it is open so the two never overlap and focus cannot land on a control
+   hidden behind the banner. */
+body:has(.cookie-consent) .scroll-to-top {
+  display: none;
+}
+
 /* ---------- Footer ---------- */
 
 .site-footer {
   background: var(--inverse-bg);
   color: var(--inverse-muted);
   margin-top: auto;
-  padding: 3rem 1.5rem 1.5rem;
+  /* The extra bottom padding is reserved space for the fixed scroll-to-top
+     button, so it never covers the footer links or the cookie settings
+     control. Reserving it up front avoids a layout shift when the button
+     appears. */
+  padding: 3rem 1.5rem 5.5rem;
 }
 
 .footer-grid {
@@ -1657,6 +1721,13 @@ code {
   .cookie-consent-button {
     flex: 1 1 12rem;
   }
+
+  .scroll-to-top {
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    height: 2.75rem;
+    right: max(1rem, env(safe-area-inset-right));
+    width: 2.75rem;
+  }
 }
 
 @media (max-width: 560px) {
@@ -1685,13 +1756,21 @@ code {
 
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .card {
+  .card,
+  .scroll-to-top {
     transition: none;
   }
 
   .button:hover,
   .card:hover,
-  .service-card:hover {
+  .service-card:hover,
+  .scroll-to-top:hover {
     transform: none;
+  }
+}
+
+@media print {
+  .scroll-to-top {
+    display: none;
   }
 }
