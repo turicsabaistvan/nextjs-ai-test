@@ -10,6 +10,10 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: ai-issue-${{ github.event.issue.number || inputs.issue_number }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   issues: write
@@ -19,6 +23,10 @@ permissions:
 
 jobs:
   implement-issue:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event.action == 'opened' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'ai')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +39,7 @@ jobs:
 
       - name: Install dependencies and Claude Code
         run: |
+          set -e
           if [ -f package.json ]; then npm ci; fi
           npm install -g @anthropic-ai/claude-code
 
@@ -46,6 +55,8 @@ jobs:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
+          set -e
+
           if [ -z "$ISSUE_NUMBER" ]; then
             echo "ERROR: ISSUE_NUMBER is empty."
             exit 1
@@ -54,7 +65,7 @@ jobs:
           BRANCH="feat/issue-${ISSUE_NUMBER}"
           git checkout -B "$BRANCH"
 
-          PROMPT="You MUST modify the codebase files directly using Edit/Write tools (do not just explain). Read CLAUDE.md if present. Implement GitHub Issue #${ISSUE_NUMBER}: '${ISSUE_TITLE}'. Details: ${ISSUE_BODY}. Ensure Next.js static export (output: 'export' in next.config) works so ./out/index.html is generated on npm run build, and verify lint, tsc, and tests."
+          PROMPT="You MUST modify the codebase files directly using Edit/Write tools (do not just explain). Read CLAUDE.md if present. Implement GitHub Issue #${ISSUE_NUMBER}: '${ISSUE_TITLE}'. Details: ${ISSUE_BODY}. Ensure the Angular application builds cleanly as a static site (e.g. ng build / npm run build) with output placed in ./out (including ./out/index.html), and verify lint, tsc, and tests."
 
           claude -p "$PROMPT" \
             --allowedTools "Bash,Edit,Write,Read,Glob,Grep"
@@ -89,7 +100,19 @@ jobs:
         env:
           GITHUB_PAGES: "true"
         run: |
+          set -e
           npm run build
+
+          if [ ! -f "out/index.html" ]; then
+            mkdir -p out
+            BROWSER_DIR=$(find dist -maxdepth 3 -name "index.html" -path "*/browser/*" -exec dirname {} \; | head -n 1)
+            if [ -n "$BROWSER_DIR" ]; then
+              cp -r "$BROWSER_DIR"/* out/
+            elif [ -d "dist" ]; then
+              cp -r dist/* out/
+            fi
+          fi
+
           if [ -f "out/index.html" ]; then
             echo "has_out=true" >> "$GITHUB_OUTPUT"
           else
@@ -102,13 +125,13 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload site artifact to GitHub Pages
-        id: upload_pages_artifact
         if: steps.build_pages.outputs.has_out == 'true'
+        id: upload_pages_artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./out
 
       - name: Deploy site to GitHub Pages
-        id: deployment
         if: steps.build_pages.outputs.has_out == 'true' && steps.upload_pages_artifact.outcome == 'success'
+        id: deployment
         uses: actions/deploy-pages@v4
