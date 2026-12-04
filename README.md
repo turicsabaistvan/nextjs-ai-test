@@ -1,5 +1,8 @@
 # Next.js Full-Stack Starter
-
+[![01 - AI Feature Implementation & Pages Deploy](https://github.com/turicsabaistvan/nextjs-ai-test/actions/workflows/01-ai-feature.yml/badge.svg)](https://github.com/turicsabaistvan/nextjs-ai-test/actions/workflows/01-ai-feature.yml)
+[![02 - CI Test & Self-Healing Loop](https://github.com/turicsabaistvan/nextjs-ai-test/actions/workflows/02-ci-test-and-heal.yml/badge.svg)](https://github.com/turicsabaistvan/nextjs-ai-test/actions/workflows/02-ci-test-and-heal.yml)
+[![03 - Build and Push Docker Image](https://github.com/turicsabaistvan/nextjs-ai-test/actions/workflows/03-build-push-image.yml/badge.svg)](https://github.com/turicsabaistvan/nextjs-ai-test/actions/workflows/03-build-push-image.yml)
+[![04 - Hetzner Server Provision](https://github.com/turicsabaistvan/nextjs-ai-test/actions/workflows/04-hetzner-infra.yml/badge.svg)](https://github.com/turicsabaistvan/nextjs-ai-test/actions/workflows/04-hetzner-infra.yml)
 A production-ready starter built with:
 
 - **Next.js 16** (App Router) and **TypeScript** in strict mode
