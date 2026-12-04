@@ -44,12 +44,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -e
           BRANCH="${{ inputs.branch }}"
           ISSUE_NUM="${BRANCH#feat/issue-}"
           gh pr list --head "$BRANCH" --json number --jq '.[0].number' | grep -q . || \
-          gh pr create --base main --head "$BRANCH" \
-            --title "feat: automated implementation for #${ISSUE_NUM}" \
-            --body "Automated implementation and tests passed all quality gates. Closes #${ISSUE_NUM}"
+            gh pr create --base main --head "$BRANCH" \
+              --title "feat: automated implementation for #${ISSUE_NUM}" \
+              --body "Automated implementation and tests passed all quality gates. Closes #${ISSUE_NUM}"
 
       - name: On Failure - Self-Heal with DeepSeek (Max 2 Loops)
         if: steps.test_step.outcome == 'failure'
@@ -60,12 +61,13 @@ jobs:
           ANTHROPIC_SMALL_FAST_MODEL: deepseek-chat
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -e
           BRANCH="${{ inputs.branch }}"
-          ATTEMPTS=$(git log --grep="fix(ai): attempt" --oneline | wc -l)
+          ATTEMPTS=$(git log --grep="fix(ai): attempt" --oneline | wc -l | tr -d '[:space:]')
           if [ "$ATTEMPTS" -ge 2 ]; then
-            gh issue create --title "CI Failed after 2 AI fix attempts on $BRANCH" \
-              --body "Manual intervention required on branch \`$BRANCH\`." \
-              --label "needs-human"
+            gh issue create \
+              --title "CI Failed after 2 AI fix attempts on $BRANCH" \
+              --body "Manual intervention required on branch \`$BRANCH\`."
             exit 1
           fi
 
@@ -77,5 +79,9 @@ jobs:
           git config user.name "ai-dev-bot"
           git config user.email "ai-bot@turicsaba.hu"
           git add .
+          if git diff --cached --quiet; then
+            echo "No changes produced by Claude Code."
+            exit 1
+          fi
           git commit -m "fix(ai): attempt ${NEXT_ATTEMPT}"
           git push origin "HEAD:refs/heads/$BRANCH"
