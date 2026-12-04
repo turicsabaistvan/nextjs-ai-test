@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import ScrollToTop from "@/components/ScrollToTop";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -36,6 +37,7 @@ export default function RootLayout({
             <CookieConsent />
             <main className="flex-1">{children}</main>
             <Footer />
+            <ScrollToTop />
           </ThemeProvider>
         </LanguageProvider>
       </body>
