@@ -18,6 +18,11 @@
       "label": "Nyelv kiválasztása",
       "hu": "Magyar",
       "en": "Angol"
+    },
+    "themeSwitcher": {
+      "label": "Színmód",
+      "toLight": "Váltás világos módra",
+      "toDark": "Váltás sötét módra"
     }
   },
   "footer": {

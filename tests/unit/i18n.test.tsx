@@ -10,6 +10,7 @@ import {
   persistLocale,
   readStoredLocale,
 } from "@/context/LanguageContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE_NAME,
@@ -42,7 +43,9 @@ vi.mock("next/link", async () => {
 function renderNavbar() {
   return render(
     <LanguageProvider>
-      <Navbar />
+      <ThemeProvider>
+        <Navbar />
+      </ThemeProvider>
     </LanguageProvider>,
   );
 }

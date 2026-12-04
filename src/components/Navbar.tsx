@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useDictionary } from "@/context/LanguageContext";
 
 const NAV_ITEMS = [
@@ -47,6 +48,7 @@ export default function Navbar() {
           })}
         </ul>
         <div className="nav-actions">
+          <ThemeToggle />
           <LanguageSwitcher />
           <button
             aria-controls="nav-mobile-menu"
