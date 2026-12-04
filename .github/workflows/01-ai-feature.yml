@@ -125,8 +125,8 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload site artifact to GitHub Pages
-        if: steps.build_pages.outputs.has_out == 'true'
         id: upload_pages_artifact
+        if: steps.build_pages.outputs.has_out == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./out
