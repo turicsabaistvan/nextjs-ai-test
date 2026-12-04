@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import Navbar from "@/components/Navbar";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 const pathnameMock = vi.hoisted(() => ({ current: "/" }));
 
@@ -28,7 +29,9 @@ function renderAt(pathname: string): string {
   pathnameMock.current = pathname;
   return renderToStaticMarkup(
     <LanguageProvider>
-      <Navbar />
+      <ThemeProvider>
+        <Navbar />
+      </ThemeProvider>
     </LanguageProvider>,
   );
 }

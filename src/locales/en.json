@@ -18,6 +18,11 @@
       "label": "Select language",
       "hu": "Hungarian",
       "en": "English"
+    },
+    "themeSwitcher": {
+      "label": "Color theme",
+      "toLight": "Switch to light theme",
+      "toDark": "Switch to dark theme"
     }
   },
   "footer": {

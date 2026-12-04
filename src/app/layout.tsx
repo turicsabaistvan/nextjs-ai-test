@@ -5,6 +5,8 @@ import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { ThemeProvider } from "@/context/ThemeContext";
+import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -21,13 +23,20 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="hu">
+    <html data-theme={DEFAULT_THEME} lang="hu" suppressHydrationWarning>
+      <head>
+        {/* Applies the saved or system theme before the first paint so there
+            is no flash of the wrong theme. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen flex flex-col">
         <LanguageProvider>
-          <Navbar />
-          <CookieConsent />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <ThemeProvider>
+            <Navbar />
+            <CookieConsent />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </ThemeProvider>
         </LanguageProvider>
       </body>
     </html>
