@@ -2,11 +2,6 @@ name: 02 - CI Test & Self-Healing Loop
 
 on:
   workflow_dispatch:
-    inputs:
-      branch:
-        description: "Target feat/** branch name (e.g. feat/issue-12)"
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -19,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.branch }}
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -45,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          BRANCH="${{ inputs.branch }}"
+          BRANCH="${{ github.ref_name }}"
           ISSUE_NUM="${BRANCH#feat/issue-}"
           gh pr list --head "$BRANCH" --json number --jq '.[0].number' | grep -q . || \
             gh pr create --base main --head "$BRANCH" \
@@ -62,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          BRANCH="${{ inputs.branch }}"
+          BRANCH="${{ github.ref_name }}"
           ATTEMPTS=$(git log --grep="fix(ai): attempt" --oneline | wc -l | tr -d '[:space:]')
           if [ "$ATTEMPTS" -ge 2 ]; then
             gh issue create \
